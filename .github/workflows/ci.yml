@@ -14,10 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Get the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip                      # re-use downloads between runs (faster)
@@ -32,4 +32,13 @@ jobs:
         run: ruff check .
 
       - name: Run tests (no API keys needed; LLM tests are skipped)
-        run: pytest -v
+        shell: bash
+        run: |
+          set +e
+          pytest -v -rfE 2>&1 | tee pytest-output.txt
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            # show the end of the output as an error annotation on the run page
+            echo "::error title=pytest failed (exit $status)::$(tail -c 3500 pytest-output.txt | sed ':a;N;$!ba;s/\n/%0A/g')"
+          fi
+          exit $status
