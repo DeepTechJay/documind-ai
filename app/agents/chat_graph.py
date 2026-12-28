@@ -23,7 +23,7 @@ Call it again with the same thread_id -> it sees all earlier messages.
 from functools import lru_cache
 from typing import Literal
 
-from langchain_core.messages import AIMessage, SystemMessage, trim_messages
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, trim_messages
 from langgraph.graph import END, START, MessagesState, StateGraph
 from pydantic import BaseModel, Field
 
@@ -75,8 +75,10 @@ SUPERVISOR_PROMPT = """You are the supervisor of DocuMind, an assistant for a co
   e.g. "What is the termination notice in the XYZ contract?", "How many sick leaves do we get?"
 - sql_agent: questions needing NUMBERS, TOTALS, COUNTS or LISTS from invoice/contract records.
   e.g. "Total unpaid amount?", "Which invoices are due in February?", "How many contracts do we have?"
-- summarizer_agent: requests to summarize or give an overview of a specific document.
-  e.g. "Summarize the CloudNet contract", "Give me an overview of Priya's resume"
+- summarizer_agent: requests to SUMMARIZE / SUMMARISE, give an OVERVIEW, or "key points / bullet points"
+  of a whole document (any type: contract, policy, resume, invoice). The verb decides, not the document type.
+  e.g. "Summarize the CloudNet contract", "Give me an overview of Priya's resume",
+       "Summarise the leave policy in 5 bullet points"
 - general: greetings, thanks, "what can you do?", or general questions not about the documents."""
 
 
@@ -146,6 +148,16 @@ def get_chat_graph():
         builder.add_edge(worker, END)
 
     return builder.compile(checkpointer=get_checkpointer())
+
+
+def route_question(question: str) -> dict:
+    """Only the "reception desk": guard + supervisor. Says WHO would answer, without answering.
+    Cheap (1-2 LLM calls), so we use it to TEST routing accuracy (Agent Lab tab, Phase 10 step 6)."""
+    if detect_prompt_injection(question)["is_injection"]:
+        return {"agent": "guardrail", "reason": "Blocked: it looks like an attempt to change my instructions."}
+    llm = resilient(lambda m: m.with_structured_output(Route))
+    decision = llm.invoke([SystemMessage(SUPERVISOR_PROMPT), HumanMessage(question)])
+    return {"agent": decision.next, "reason": decision.reason}
 
 
 def ask(question: str, thread_id: str = "default") -> dict:

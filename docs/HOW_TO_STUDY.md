@@ -44,7 +44,7 @@ app/                        → the REAL product, built from those ideas
 | 8 | `08_langgraph_advanced.md` | `learn/phase7_langgraph_advanced/` (6) | 3 h | Memory, human approval, streaming, Send, long-term memory, subgraphs |
 | 9 | `09_multi_agent.md` | `learn/phase8_multi_agent/` (3) + read `app/agents/` | 3 h | **The real app's brain**: ingest workflow + supervisor chat |
 | 10 | `10_backend.md` | `learn/phase9_backend/` (3) + run API & UI | 2–3 h | FastAPI, JWT auth, SQLAlchemy, PostgreSQL, Streamlit |
-| 11 | `11_evaluation_safety.md` | `learn/phase10_evaluation/` (5) + `pytest` | 2–3 h | LangSmith, LLM-as-judge, Ragas, guardrails, tests |
+| 11 | `11_evaluation_safety.md` | `learn/phase10_evaluation/` (6) + `pytest` | 2–3 h | LangSmith, LLM-as-judge, Ragas, guardrails, routing accuracy, tests |
 | 12 | `12_extras.md` | `learn/phase11_extras/` (3) | 1–2 h | MCP, CrewAI vs LangGraph, Ollama, fine-tuning theory |
 | 13 | `13_deployment.md` | `docker compose up --build` | 2 h | Docker, compose, CI, free live demo |
 | 14 | `14_interview_prep.md` | — | 2–3 h | Pitch, architecture, resume bullets, Q&A, system design |

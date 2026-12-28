@@ -18,6 +18,7 @@ Endpoints:
     DELETE /documents/{id}            delete a document                   🔒
     GET    /invoices                  all invoice records                 🔒
     POST   /chat                      ask a question -> runs Workflow 2   🔒
+    POST   /route                     which agent WOULD answer? (testing) 🔒
 """
 
 import logging
@@ -31,7 +32,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel, Field
 
 from app import services
-from app.agents.chat_graph import ask
+from app.agents.chat_graph import ask, route_question
 from app.api.auth import check_credentials, create_token, get_current_user
 from app.database import Document, Invoice, SessionLocal, init_db
 from app.guardrails import mask_pii
@@ -179,5 +180,26 @@ def list_invoices(user: str = Depends(get_current_user)):
 def chat(body: ChatRequest, user: str = Depends(get_current_user)):
     thread_id = body.thread_id or uuid.uuid4().hex  # new conversation if none given
     log.info(f"[chat {thread_id[:6]}] {user}: {mask_pii(body.message)[:200]}")
-    result = ask(body.message, thread_id=f"{user}:{thread_id}")  # users can't read each other's chats
+    try:
+        result = ask(body.message, thread_id=f"{user}:{thread_id}")  # users can't read each other's chats
+    except Exception as e:
+        # Usually: every free model is rate-limited (429) or busy (503) at the same moment.
+        # Answer politely with "503 Service Unavailable" instead of crashing with a 500.
+        log.warning(f"[chat {thread_id[:6]}] all models failed: {str(e).splitlines()[0][:150]}")
+        raise HTTPException(503, "All free AI models are busy or at their daily limit right now. "
+                                 "Please wait a minute and try again.") from e
     return ChatResponse(answer=result["answer"], agent=result["agent"], thread_id=thread_id)
+
+
+class RouteResponse(BaseModel):
+    agent: str   # who would answer: rag_agent / sql_agent / summarizer_agent / general / guardrail
+    reason: str  # the supervisor's one-line explanation
+
+
+@app.post("/route", response_model=RouteResponse, tags=["chat"])
+def route(body: ChatRequest, user: str = Depends(get_current_user)):
+    """Test the supervisor: which agent WOULD answer this message? (Doesn't run the agent.)"""
+    try:
+        return RouteResponse(**route_question(body.message))
+    except Exception as e:
+        raise HTTPException(503, "All free AI models are busy or at their daily limit. Try again soon.") from e

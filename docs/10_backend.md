@@ -15,7 +15,9 @@ learn/phase9_backend/
 app/api/main.py    → the DocuMind REST API (all endpoints)
 app/api/auth.py    → login + JWT tokens
 app/database.py    → the 3 tables (SQLAlchemy models); SQLite or PostgreSQL
-ui/app.py          → the Streamlit web page (Chat / Documents / Invoices)
+ui/app.py          → the Streamlit web page (Chat / Documents / Invoices / Agent Lab)
+ui/style.css       → the look: dark theme, glass cards, 3D cube, neon glow (CSS)
+.streamlit/config.toml → Streamlit's colour theme
 ```
 
 Run the practice steps from the project folder (venv on):
@@ -268,12 +270,25 @@ def list_documents(user: str = Depends(get_current_user)): ...
 | Part | What it does | API calls |
 |---|---|---|
 | Login form | Username/password (pre-filled with the demo user) | `POST /auth/token` → token saved in `session_state` |
-| 💬 **Chat** tab | Chat bubbles + which agent answered (e.g. "🔢 SQL agent (queried database)"). **New chat** button clears `thread_id` | `POST /chat` |
+| Top of every page | Spinning 3D cube + 4 live numbers (documents, invoices, unpaid ₹, awaiting approval) | `GET /documents`, `GET /invoices` |
+| Sidebar **Agent Network** | One card per agent. The agent that answered last **glows** | — |
+| 💬 **Chat** tab | 5 **quick-test buttons** (one per agent), chat bubbles + a coloured badge "answered by SQL Agent". **New chat** (sidebar) clears `thread_id` | `POST /chat` |
 | 📄 **Documents** tab | Upload + "Process document"; a **⏸️ Waiting for your approval** box with ✅ Approve / ❌ Reject; list of all documents with extracted JSON, text preview, 🗑️ Delete | `POST /documents`, `GET /documents`, `GET /documents/{id}`, `POST /documents/{id}/review`, `DELETE /documents/{id}` |
-| 📊 **Invoices** tab | 3 metrics (count, total, unpaid) + a table | `GET /invoices` |
+| 📊 **Invoices** tab | Bar chart "amount by vendor" + the invoice table | `GET /invoices` |
+| 🎯 **Agent Lab** tab | Type a message → which agent WOULD answer (+ the supervisor's reason). **Run the full routing test**: 24 labelled messages → accuracy ring + per-agent chart + table of ✅/❌ | `POST /route` |
 
 - If the API returns **401** (token expired), the UI forgets the token and shows the login form again.
 - If the API isn't running, you see: `❌ Can't reach the API at http://localhost:8000. Is it running?`
+
+### 🎨 How the "hi-tech" look works (no JavaScript)
+- `ui/style.css` is injected with `st.markdown("<style>...</style>", unsafe_allow_html=True)`.
+- **3D cube:** 6 square faces, each turned with `rotateY(...)`/`rotateX(...)` and pushed out with `translateZ(46px)`;
+  the parent has `transform-style: preserve-3d` and spins with a CSS `@keyframes` animation.
+- **3D tilt cards:** on `:hover`, `transform: perspective(900px) rotateX(7deg) rotateY(-7deg)`.
+- **Glass cards:** semi-transparent background + `backdrop-filter: blur(14px)` (frosted glass).
+- **Grid floor:** a fixed background layer with grid lines, tilted with `perspective(300px) rotateX(45deg)` and moving.
+- 💡 Streamlit is great for fast internal tools and demos. For a fully custom product UI, companies usually build a
+  **React/Next.js** frontend on top of the **same API**. That's the benefit of separating UI and API.
 
 ### Why separate the UI from the logic (the API)?
 1. **Many frontends, one backend:** Streamlit today, a React site or mobile app tomorrow, same API.
@@ -317,9 +332,10 @@ python -m scripts.load_samples --approve
 Then open:
 1. **http://localhost:8501**: the DocuMind web page. Log in with **admin** / **documind123** (already filled in).
 2. Go to **📄 Documents**. If XYZ is still waiting, click **✅ Approve**. Its status becomes ✅ ready.
-3. Go to **📊 Invoices**: Invoices **4**, Total amount **INR 259,000**, Unpaid **INR 246,500** (Streamlit uses international commas).
-4. Go to **💬 Chat** and try: *What is the total of unpaid invoices?* → *Which of them is due first?* → *Summarize the CloudNet contract*.
-5. **http://localhost:8000/docs**: the API's own page. Click **Authorize** (top right), type `admin` / `documind123`, click **Authorize**, then **Close**. Now try `GET /invoices` → **Try it out** → **Execute**.
+3. Look at the live numbers at the top: Invoices **4**, Unpaid **₹246,500**. The **📊 Invoices** tab shows the chart and table.
+4. Go to **💬 Chat**, click each **quick-test button** (one per agent) and watch the badge + glowing sidebar card. Then try a follow-up: *Which of them is due first?* (memory).
+5. Go to **🎯 Agent Lab** → **Run the full routing test** to measure how often the supervisor picks the right agent.
+6. **http://localhost:8000/docs**: the API's own page. Click **Authorize** (top right), type `admin` / `documind123`, click **Authorize**, then **Close**. Now try `GET /invoices` → **Try it out** → **Execute**.
 
 In Terminal 1 you'll see the logging middleware working:
 ```

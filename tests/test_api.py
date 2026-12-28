@@ -21,6 +21,7 @@ def test_health():
 def test_protected_endpoints_need_a_token():
     assert client.get("/documents").status_code == 401
     assert client.post("/chat", json={"message": "hi"}).status_code == 401
+    assert client.post("/route", json={"message": "hi"}).status_code == 401
 
 
 def test_wrong_password_is_rejected():

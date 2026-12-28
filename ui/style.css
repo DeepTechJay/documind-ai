@@ -1,0 +1,204 @@
+/* =====================================================================
+   DocuMind UI theme  —  "deep space + neon + glass + 3D"
+   Streamlit draws the page; this CSS only changes how it LOOKS.
+   (Selectors like [data-testid="stChatMessage"] are Streamlit's own names
+   for its building blocks. Open your browser's DevTools (F12) to see them.)
+   ===================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --cyan: #00e5ff;
+  --violet: #8b5cf6;
+  --pink: #ec4899;
+  --green: #22c55e;
+  --amber: #f59e0b;
+  --glass: rgba(18, 26, 58, 0.55);
+  --glass-border: rgba(0, 229, 255, 0.18);
+  --text-dim: #93a0c8;
+}
+
+html, body, [class*="css"], .stMarkdown, button, input, textarea {
+  font-family: 'Space Grotesk', system-ui, sans-serif !important;
+}
+code, pre, .mono { font-family: 'JetBrains Mono', monospace !important; }
+
+/* ---------- 1. Background: glowing nebula + moving 3D grid floor ---------- */
+[data-testid="stApp"] {
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(139, 92, 246, 0.25), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(0, 229, 255, 0.18), transparent 60%),
+    radial-gradient(800px 600px at 50% 120%, rgba(236, 72, 153, 0.15), transparent 60%),
+    #060914;
+}
+[data-testid="stApp"]::before {          /* the synthwave grid, tilted in 3D */
+  content: "";
+  position: fixed; left: -50%; right: -50%; bottom: 0; height: 60vh;
+  background-image:
+    linear-gradient(rgba(0, 229, 255, 0.55) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.55) 1px, transparent 1px);
+  background-size: 60px 60px;
+  transform: perspective(300px) rotateX(45deg);
+  transform-origin: center bottom;
+  mask-image: linear-gradient(to top, rgba(0,0,0,0.9), transparent 85%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.9), transparent 85%);
+  animation: grid-move 6s linear infinite;
+  pointer-events: none; z-index: 0;
+}
+@keyframes grid-move { from { background-position: 0 0; } to { background-position: 0 60px; } }
+[data-testid="stHeader"], [data-testid="stAppViewContainer"], [data-testid="stMain"],
+[data-testid="stBottom"] > div, [data-testid="stBottomBlockContainer"] { background: transparent !important; }
+.block-container { position: relative; z-index: 1; padding-top: 1.6rem; max-width: 1250px; }
+
+/* ---------- 2. Hero: spinning 3D cube + gradient title ---------- */
+.hero { display: flex; align-items: center; gap: 28px; margin: 4px 0 18px; }
+.hero h1 {
+  font-size: 2.9rem; font-weight: 700; margin: 0; line-height: 1.05; letter-spacing: -1px;
+  background: linear-gradient(90deg, #fff 0%, var(--cyan) 45%, var(--violet) 75%, var(--pink) 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent !important; -webkit-text-fill-color: transparent;
+  padding: 0 !important;
+}
+.hero p { color: var(--text-dim); margin: 6px 0 0; font-size: 1.02rem; }
+.tag {
+  display: inline-block; margin: 8px 6px 0 0; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem;
+  border: 1px solid var(--glass-border); background: rgba(0, 229, 255, 0.06); color: #bfefff;
+}
+.scene { width: 92px; height: 92px; perspective: 700px; flex-shrink: 0; }
+.cube { width: 92px; height: 92px; position: relative; transform-style: preserve-3d;
+        animation: spin 14s linear infinite; }
+.cube .face {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 34px;
+  border: 1px solid rgba(0, 229, 255, 0.55); border-radius: 10px;
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.14), rgba(139, 92, 246, 0.16));
+  box-shadow: inset 0 0 25px rgba(0, 229, 255, 0.35), 0 0 22px rgba(139, 92, 246, 0.25);
+  backdrop-filter: blur(2px);
+}
+.f1 { transform: rotateY(0deg)   translateZ(46px); }
+.f2 { transform: rotateY(90deg)  translateZ(46px); }
+.f3 { transform: rotateY(180deg) translateZ(46px); }
+.f4 { transform: rotateY(-90deg) translateZ(46px); }
+.f5 { transform: rotateX(90deg)  translateZ(46px); }
+.f6 { transform: rotateX(-90deg) translateZ(46px); }
+@keyframes spin { from { transform: rotateX(-22deg) rotateY(0deg); } to { transform: rotateX(-22deg) rotateY(360deg); } }
+
+/* ---------- 3. Glass cards that tilt in 3D on hover ---------- */
+.glass, [data-testid="stExpander"], [data-testid="stForm"], [data-testid="stFileUploader"] section,
+[data-testid="stVerticalBlockBorderWrapper"] {
+  background: var(--glass) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 16px !important;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.card3d { transition: transform 0.35s ease, box-shadow 0.35s ease; transform-style: preserve-3d; }
+.card3d:hover {
+  transform: perspective(900px) rotateX(7deg) rotateY(-7deg) translateY(-6px) scale(1.02);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(0, 229, 255, 0.25);
+}
+
+/* KPI tiles */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 8px 0 18px; }
+.kpi { padding: 18px 20px; border-radius: 18px; position: relative; overflow: hidden; }
+.kpi::after {           /* a light sweep across the card */
+  content: ""; position: absolute; top: -50%; left: -60%; width: 40%; height: 200%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+  transform: rotate(20deg); animation: sweep 5s ease-in-out infinite;
+}
+@keyframes sweep { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+.kpi .label { color: var(--text-dim); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1.5px; }
+.kpi .value { font-size: 1.9rem; font-weight: 700; margin-top: 4px; }
+.kpi .sub { color: var(--text-dim); font-size: 0.8rem; }
+.c-cyan .value { color: var(--cyan); text-shadow: 0 0 18px rgba(0, 229, 255, 0.5); }
+.c-violet .value { color: #a78bfa; text-shadow: 0 0 18px rgba(139, 92, 246, 0.5); }
+.c-pink .value { color: #f472b6; text-shadow: 0 0 18px rgba(236, 72, 153, 0.5); }
+.c-green .value { color: #4ade80; text-shadow: 0 0 18px rgba(34, 197, 94, 0.5); }
+
+/* ---------- 4. Agent network (sidebar) ---------- */
+[data-testid="stSidebar"] { background: rgba(8, 12, 30, 0.85) !important; border-right: 1px solid var(--glass-border); }
+.agent { display: flex; gap: 12px; align-items: center; padding: 11px 13px; margin-bottom: 10px; border-radius: 14px; }
+.agent .ico { font-size: 1.4rem; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+              border-radius: 10px; background: rgba(255, 255, 255, 0.05); }
+.agent .name { font-weight: 600; font-size: 0.92rem; }
+.agent .desc { color: var(--text-dim); font-size: 0.74rem; }
+.agent.active { border-color: var(--cyan) !important; animation: pulse 1.8s ease-in-out infinite; }
+.agent.active .name::after { content: "  ● last answer"; color: var(--cyan); font-size: 0.68rem; font-weight: 500; }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(0, 229, 255, 0); }
+  50% { box-shadow: 0 0 24px rgba(0, 229, 255, 0.55); }
+}
+.flow { color: var(--text-dim); font-size: 0.78rem; text-align: center; margin: -2px 0 8px; letter-spacing: 1px; }
+
+/* agent badge under each answer */
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+         font-size: 0.78rem; font-weight: 600; margin-top: 8px; border: 1px solid; }
+.b-rag_agent { color: var(--cyan); border-color: rgba(0,229,255,.45); background: rgba(0,229,255,.08); }
+.b-sql_agent { color: #a78bfa; border-color: rgba(139,92,246,.5); background: rgba(139,92,246,.1); }
+.b-summarizer_agent { color: #f472b6; border-color: rgba(236,72,153,.5); background: rgba(236,72,153,.1); }
+.b-general { color: #4ade80; border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.08); }
+.b-guardrail { color: var(--amber); border-color: rgba(245,158,11,.5); background: rgba(245,158,11,.1); }
+
+/* ---------- 5. Chat bubbles ---------- */
+[data-testid="stChatMessage"] {
+  background: var(--glass); border: 1px solid var(--glass-border); border-radius: 18px;
+  backdrop-filter: blur(12px); padding: 14px 16px; margin-bottom: 12px;
+  animation: rise 0.35s ease-out;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(10px) rotateX(10deg); } to { opacity: 1; transform: none; } }
+[data-testid="stChatInput"] textarea { font-size: 1rem; }
+[data-testid="stChatInput"] > div {
+  border: 1px solid rgba(0, 229, 255, 0.35) !important; border-radius: 16px !important;
+  box-shadow: 0 0 25px rgba(0, 229, 255, 0.15);
+}
+
+/* ---------- 6. Tabs ---------- */
+.stTabs [data-baseweb="tab-list"] { gap: 8px; border-bottom: 1px solid var(--glass-border); }
+.stTabs [data-baseweb="tab"] {
+  background: rgba(255, 255, 255, 0.03); border-radius: 12px 12px 0 0; padding: 10px 18px;
+  border: 1px solid transparent; transition: all 0.25s;
+}
+.stTabs [data-baseweb="tab"]:hover { background: rgba(0, 229, 255, 0.08); }
+.stTabs [aria-selected="true"] {
+  background: linear-gradient(180deg, rgba(0, 229, 255, 0.16), rgba(139, 92, 246, 0.08)) !important;
+  border-color: var(--glass-border) !important; color: #fff !important;
+}
+.stTabs [data-baseweb="tab-highlight"] { background: linear-gradient(90deg, var(--cyan), var(--violet)); height: 3px; }
+
+/* ---------- 7. Buttons: neon + 3D press ---------- */
+.stButton > button, .stFormSubmitButton > button, .stDownloadButton > button {
+  border-radius: 12px; border: 1px solid rgba(0, 229, 255, 0.35); background: rgba(0, 229, 255, 0.06);
+  color: #dffaff; transition: transform 0.15s, box-shadow 0.25s, background 0.25s;
+}
+.stButton > button:hover, .stFormSubmitButton > button:hover {
+  transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0, 229, 255, 0.28); border-color: var(--cyan);
+  background: rgba(0, 229, 255, 0.12); color: #fff;
+}
+.stButton > button:active { transform: translateY(1px) scale(0.98); }
+.stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"],
+.stFormSubmitButton > button[kind="primaryFormSubmit"] {
+  background: linear-gradient(90deg, var(--cyan), var(--violet)); color: #050816; font-weight: 700; border: none;
+  box-shadow: 0 8px 28px rgba(0, 229, 255, 0.35);
+}
+
+/* ---------- 8. Login card ---------- */
+.login-wrap { text-align: center; margin-top: 6vh; }
+.login-wrap .scene { margin: 0 auto 18px; }
+.login-wrap h1 { font-size: 3.2rem; }
+
+/* ---------- 9. Accuracy ring (Agent Lab) ---------- */
+.ring {
+  --p: 0; width: 150px; height: 150px; border-radius: 50%; margin: 6px auto;
+  background: conic-gradient(var(--cyan) calc(var(--p) * 1%), var(--violet) calc(var(--p) * 1%), rgba(255,255,255,0.06) 0);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 40px rgba(0, 229, 255, 0.25);
+  animation: ring-in 1s ease-out;
+}
+.ring > div { width: 118px; height: 118px; border-radius: 50%; background: #0a1026; display: flex;
+              flex-direction: column; align-items: center; justify-content: center; }
+.ring .pct { font-size: 2rem; font-weight: 700; color: var(--cyan); }
+.ring .lbl { font-size: 0.72rem; color: var(--text-dim); letter-spacing: 1px; }
+@keyframes ring-in { from { transform: rotate(-90deg) scale(0.7); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* small helpers */
+.section-title { font-size: 1.15rem; font-weight: 600; margin: 14px 0 8px; }
+.section-title span { color: var(--cyan); }
+.dim { color: var(--text-dim); font-size: 0.85rem; }

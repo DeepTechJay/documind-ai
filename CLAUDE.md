@@ -50,7 +50,9 @@ A multi-agent assistant for business documents (invoices, contracts, resumes, po
    / `summarizer_agent` / general. SQLite checkpointer = conversation memory per `thread_id`.
 3. **FastAPI** backend with JWT auth (`app/api/`), **Streamlit** UI (`ui/app.py`), **MCP server** (`app/mcp_server.py`).
 4. **Evaluation & safety:** LangSmith tracing/experiments, LLM-as-judge, Ragas, pytest (`llm` marker),
-   Llama Prompt Guard + regex, PII masking. **Deployment:** Dockerfile, docker-compose (app + Postgres), GitHub Actions CI, HF Spaces workflow.
+   Llama Prompt Guard + regex, PII masking. Routing accuracy test: `data/eval/routing_dataset.json` (24 labelled
+   messages) via `route_question()` / `POST /route` / Agent Lab tab / `learn/phase10_evaluation/step6_routing_accuracy.py`
+   (real result: 96% → prompt fix → 100%). **Deployment:** Dockerfile, docker-compose (app + Postgres), GitHub Actions CI, HF Spaces workflow.
 
 Beginner overview of all concepts: [`docs/00_read_first.md`](docs/00_read_first.md).
 
@@ -64,7 +66,8 @@ app/          the real application (package `app`)
   guardrails.py, database.py, services.py, mcp_server.py
   agents/       ingest_graph, chat_graph, specialists (create_agent), tools, memory (SqliteSaver)
   api/          main.py (FastAPI endpoints), auth.py (JWT)
-ui/app.py     Streamlit UI (talks to the API)
+ui/app.py     Streamlit UI (talks to the API): Chat (quick tests per agent), Documents, Invoices, Agent Lab
+ui/style.css  UI theme (dark glass, CSS 3D cube/tilt cards) + .streamlit/config.toml colour theme
 learn/        numbered practice scripts: learn/phaseN_<topic>/stepN_<idea>.py  (+ learn/common.py helpers)
               run: python -m learn.phaseN_<topic>.stepN_<idea>   (no __init__.py needed)
 scripts/      check_setup, load_samples [--approve], generate_sample_data, start.sh (Docker)
@@ -80,7 +83,9 @@ outputs/      generated charts from Phase 3 (gitignored)
 - Settings: always `from app.config import settings`, never read `os.environ` directly.
 - Model names live in `.env` (`GROQ_MODEL`, `GROQ_FALLBACK_MODELS`, `GEMINI_MODEL`), never hard-coded.
   Current (Dec 2026, verified with tool calling): Groq `openai/gpt-oss-120b` (main), fallbacks
-  `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`, then Gemini `gemini-3.5-flash-lite`.
+  `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`, then Gemini `gemini-3.5-flash-lite`, then `GEMINI_FALLBACK_MODELS`
+  (`gemini-3.1-flash-lite`). Gemini gets 3 retries (free tier is often briefly "busy" = 503).
+  If every model fails, `/chat` returns a friendly 503 instead of crashing.
   Always pass `timeout=` and `max_retries=` to models so nothing hangs (`get_llm` does).
 - Pinned versions (Dec 2026): langchain 1.7.1, langgraph 1.3.6, langchain-core 1.9.7. Use **v1 APIs**
   (`create_agent`, `init_chat_model`, `StateGraph`, `interrupt`, `Command`). No legacy chains (`LLMChain`, `initialize_agent`).

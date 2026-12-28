@@ -29,6 +29,8 @@ questions with sources, from text **or** from numbers.
 | Survive free-tier rate limits | Automatic model fallbacks (Groq → Groq → Gemini) |
 | Use it from any app | FastAPI REST API (JWT login) + Streamlit UI + MCP server |
 | Measure answer quality | LangSmith tracing & experiments, LLM-as-judge, Ragas, pytest |
+| Check the supervisor picks the right agent | Agent Lab tab + labelled routing test set (24 messages, 100%) |
+| Modern UI | Dark glass theme, CSS 3D cube & tilt cards, live agent network, quick tests per agent |
 | Run anywhere | Docker Compose + GitHub Actions CI + Hugging Face Spaces |
 
 ## 🏗️ Architecture

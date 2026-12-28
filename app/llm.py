@@ -15,7 +15,7 @@ llm.py — ONE place where DocuMind gets its LLMs.
 Why backups (fallbacks)?
     Free tiers have limits. Groq allows ~100 requests per day PER MODEL. When the main model
     hits its limit (error 429) or is busy, `resilient()` automatically tries the next model:
-        gpt-oss-120b  ->  qwen3.8-27b  ->  gpt-oss-20b  ->  Gemini
+        gpt-oss-120b -> qwen3.8-27b -> gpt-oss-20b -> Gemini 3.5 flash-lite -> Gemini 3.1 flash-lite
     Real production apps do the same, to survive outages and rate limits.
 """
 
@@ -46,8 +46,9 @@ def get_llm(
     elif provider == "gemini":
         name = f"google_genai:{model or settings.gemini_model}"
         # Newer Gemini models use fixed creativity settings and ignore temperature,
-        # so we don't send it.
-        extra = {"api_key": settings.google_api_key}
+        # so we don't send it. Free Gemini is sometimes "busy" (error 503) for a few seconds,
+        # so it may retry 3 times (waiting a bit longer each time) before giving up.
+        extra = {"api_key": settings.google_api_key, "max_retries": 3}
     elif provider == "ollama":
         # Runs locally: no API key, no internet, no limits. Needs the Ollama app installed.
         return init_chat_model(f"ollama:{model or settings.ollama_model}", temperature=temperature)
@@ -59,21 +60,30 @@ def get_llm(
     # Paid providers work EXACTLY the same way (we don't use them, they cost money):
     #     init_chat_model("openai:gpt-4o-mini")
     #     init_chat_model("anthropic:claude-sonnet-5-5")
+    extra.setdefault("max_retries", 1)  # retry once if the call fails (then the backup model takes over)
     return init_chat_model(
         name,
         timeout=60,      # give up after 60 seconds instead of waiting forever
-        max_retries=1,   # retry once if the call fails (then the backup model takes over)
         **extra,
     )
 
 
+def _names(text: str) -> list[str]:
+    """'a, b' -> ['a', 'b']"""
+    return [name.strip() for name in text.split(",") if name.strip()]
+
+
 def fallback_models(temperature: float = 0) -> list[BaseChatModel]:
     """The backup models, in the order they are tried."""
-    if settings.llm_provider != "groq":
-        return []  # with Gemini/Ollama as main provider we keep it simple: no backups
-    backups = [get_llm("groq", temperature, m.strip()) for m in settings.groq_fallback_models.split(",") if m.strip()]
+    if settings.llm_provider == "ollama":
+        return []  # local model: no limits, no backups needed
+    backups = []
+    if settings.llm_provider == "groq":
+        backups += [get_llm("groq", temperature, m) for m in _names(settings.groq_fallback_models)]
+        if settings.google_api_key:
+            backups.append(get_llm("gemini", temperature))
     if settings.google_api_key:
-        backups.append(get_llm("gemini", temperature))
+        backups += [get_llm("gemini", temperature, m) for m in _names(settings.gemini_fallback_models)]
     return backups
 
 

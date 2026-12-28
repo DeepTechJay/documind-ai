@@ -1,0 +1,14 @@
+# Streamlit settings (read automatically when you run "streamlit run ..." from the project folder)
+[theme]
+base = "dark"
+primaryColor = "#00e5ff"              # neon cyan: buttons, links, focus
+backgroundColor = "#060914"           # deep space
+secondaryBackgroundColor = "#0e1530"  # inputs, sidebar
+textColor = "#e6ecff"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"               # hide the developer menu for a cleaner look
+
+[browser]
+gatherUsageStats = false              # don't send usage statistics

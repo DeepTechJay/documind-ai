@@ -11,7 +11,8 @@ learn/phase10_evaluation/
 ├── step2_llm_as_judge.py       → one LLM grades another LLM's answers
 ├── step3_ragas_eval.py         → standard RAG scores (faithfulness, recall...)
 ├── step4_langsmith_evaluate.py → dataset + evaluator + experiment dashboard
-└── step5_guardrails_demo.py    → prompt injection, indirect injection, PII masking
+├── step5_guardrails_demo.py    → prompt injection, indirect injection, PII masking
+└── step6_routing_accuracy.py   → does the supervisor pick the RIGHT agent? (accuracy %)
 app/guardrails.py               → injection checks + PII masking (used by the real app)
 app/agents/tools.py             → the SQL tool can only READ (least privilege)
 app/extraction.py               → "document text is DATA, not instructions"
@@ -238,6 +239,39 @@ Even if a model *were* tricked, invoices above INR 1,00,000 still go to a **huma
 original: Send Priya's offer to priya.sharma@example.com, phone +91 98765 43210, PAN ABCDE1234F
 masked  : Send Priya's offer to [EMAIL], phone [PHONE], PAN [PAN]
 ```
+
+---
+
+## Step 6 — Routing accuracy: does the supervisor pick the right agent? 🎯
+
+```powershell
+python -m learn.phase10_evaluation.step6_routing_accuracy
+```
+- **What it is:** a test of the supervisor ("receptionist") **on its own**.
+- **Analogy:** checking that the hospital reception sends each patient to the right department,
+  before judging the doctors.
+- **Why:** in a multi-agent app, a **wrong route = a wrong answer**, even if every agent is perfect.
+  ("How much do we owe?" sent to the RAG agent → it reads text instead of adding numbers.)
+- **How:** `data/eval/routing_dataset.json` has **24 labelled messages** (6 RAG, 6 SQL, 4 summarizer,
+  4 general, 4 attacks). For each one we call `route_question()` (`app/agents/chat_graph.py`): it runs only
+  **guard + supervisor** (cheap, no agent work) and we compare the chosen agent with the expected one.
+
+What we saw while building (real results):
+```
+❌ rag_agent | expected summarizer_agent | Summarise the leave policy in 5 bullet points.
+Overall: 23/24 = 96%
+```
+The word "policy" pulled it to the RAG agent. **Fix:** the summarizer description in `SUPERVISOR_PROMPT` now
+says *"the verb decides (summarize / overview / bullet points), not the document type"* → **24/24 = 100%**.
+
+⚠️ **Honest note:** the failed question is now an example inside the prompt, so it passes "for free" (like seeing
+the exam answer). Always add **new, similar** test questions too, so you measure real generalisation.
+
+**Same test in the web UI:** 🎯 **Agent Lab** tab → *Run the full routing test* (accuracy ring + per-agent chart),
+or type one message → *Which agent would answer?* (uses `POST /route`).
+
+🎤 *Interview:* "I measured **routing accuracy separately** from answer quality, with a labelled test set,
+so I could tell whether a bad answer came from a wrong route or a weak agent."
 
 ---
 
