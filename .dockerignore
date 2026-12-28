@@ -9,3 +9,5 @@ outputs/
 .ruff_cache/
 .vscode/
 .claude/
+learning/
+tests/

@@ -1,0 +1,15 @@
+# ---------------------------------------------------------------
+# Extra packages used ONLY by the learning lessons (learning/lessons/).
+#   pip install -r learning/requirements.txt      (run from the project folder)
+# ---------------------------------------------------------------
+-r ../requirements-dev.txt
+
+ragas==0.4.4                      # RAG evaluation scores (Phase 10, step 3)
+datasets==5.2.0                   # needed by Ragas (pinned to stay compatible with Hugging Face)
+crewai==1.15.56                   # another multi-agent framework, for comparison (Phase 11, step 2)
+matplotlib==3.11.2                # charts (Phase 3)
+faiss-cpu==1.16.1                 # vector search library, compared with Chroma (Phase 4)
+langchain-mcp-adapters==0.3.2     # use MCP tools inside LangChain agents (Phase 11, step 1)
+
+# 📝 DeepEval is NOT installed: it needs an older 'click' package than Hugging Face does,
+#    so they conflict. See learning/docs/11_evaluation_safety.md.

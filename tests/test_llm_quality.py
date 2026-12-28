@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 
 from app.agents.chat_graph import ask
 from app.extraction import extract_data
-from app.llm import get_llm
+from app.llm import resilient
 
 pytestmark = pytest.mark.llm
 
@@ -27,7 +27,7 @@ class Score(BaseModel):
 
 def judge(criteria: str, question: str, answer: str) -> Score:
     """G-Eval style: an LLM scores the answer against plain-English criteria."""
-    return get_llm().with_structured_output(Score).invoke(
+    return resilient(lambda m: m.with_structured_output(Score)).invoke(
         f"Criteria: {criteria}\nQuestion: {question}\nAnswer: {answer}\nScore how well the answer meets the criteria.")
 
 

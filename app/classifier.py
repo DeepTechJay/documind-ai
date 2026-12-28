@@ -79,5 +79,9 @@ def classify_document(text: str) -> dict:
     if confidence >= CONFIDENCE_THRESHOLD:
         return {"doc_type": label, "confidence": round(confidence, 2), "classified_by": "ml-model"}
 
-    # Not sure -> ask the LLM
-    return {"doc_type": classify_with_llm(text), "confidence": round(confidence, 2), "classified_by": "llm"}
+    # Not sure -> ask the LLM. If every LLM is unavailable, fall back to the ML model's best guess
+    # (a slightly less sure answer is better than a failed upload).
+    try:
+        return {"doc_type": classify_with_llm(text), "confidence": round(confidence, 2), "classified_by": "llm"}
+    except Exception:
+        return {"doc_type": label, "confidence": round(confidence, 2), "classified_by": "ml-model (low confidence)"}

@@ -33,8 +33,6 @@ STORAGE_DIR = ROOT_DIR / "storage"    # things the app creates while running (NO
 UPLOAD_DIR = STORAGE_DIR / "uploads"  # uploaded files
 STORAGE_DIR.mkdir(exist_ok=True)
 UPLOAD_DIR.mkdir(exist_ok=True)
-OUTPUT_DIR = ROOT_DIR / "outputs"    # charts made by the Phase 3 lessons (NOT in Git)
-OUTPUT_DIR.mkdir(exist_ok=True)
 
 # Copy everything from .env into the "environment".
 # Why? Some libraries (like LangSmith) look for their keys there automatically.
@@ -59,7 +57,7 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash-lite"
     # Backup Gemini models, tried after the main Gemini model (each has its own free limit).
     gemini_fallback_models: str = "gemini-3.1-flash-lite"
-    ollama_model: str = "qwen2.5:3b"  # only if you install Ollama (optional, Phase 11)
+    ollama_model: str = "qwen2.5:3b"  # only if you install Ollama (optional)
 
     # --- LangSmith (tracing) ---
     langsmith_api_key: str = ""

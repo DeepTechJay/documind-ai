@@ -34,6 +34,7 @@ from pydantic import BaseModel, Field
 from app import services
 from app.agents.chat_graph import ask, route_question
 from app.api.auth import check_credentials, create_token, get_current_user
+from app.config import settings
 from app.database import Document, Invoice, SessionLocal, init_db
 from app.guardrails import mask_pii
 
@@ -46,6 +47,8 @@ log = logging.getLogger("documind")
 async def lifespan(app: FastAPI):
     """Runs once when the server starts (before 'yield') and once when it stops (after)."""
     init_db()
+    if settings.jwt_secret == "change-me-in-production":
+        log.warning("JWT_SECRET is the default value. Set a long random JWT_SECRET in .env before going public.")
     log.info("DocuMind API started")
     yield
 

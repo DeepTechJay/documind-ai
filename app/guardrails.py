@@ -1,5 +1,5 @@
 """
-guardrails.py — safety checks (Responsible AI, Phase 10).
+guardrails.py — safety checks (Responsible AI).
 
 1. Prompt injection detection
    Prompt injection = someone hides instructions in their message (or inside a document),

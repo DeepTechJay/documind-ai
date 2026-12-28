@@ -5,7 +5,7 @@ Each one is built with LangChain's create_agent():
     agent = LLM + tools + system prompt, running in a loop:
         think -> call a tool -> read the result -> think again -> ... -> final answer
     (This loop is called ReAct = Reason + Act. Under the hood, create_agent builds a small
-     LangGraph graph — in Phase 6 we build the same loop by hand to see how it works.)
+     LangGraph graph: model -> tools -> model ... until the model stops calling tools.)
 
     🔎 RAG agent        -> answers from document TEXT, with citations     (tool: search_documents)
     🔢 SQL agent        -> answers NUMBER questions from the database     (tools: schema + run SQL)

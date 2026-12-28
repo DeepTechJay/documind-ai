@@ -1,7 +1,7 @@
 """
 retrieval.py — find the BEST pieces of documents for a question.
 
-The RAG "searching" half, with 3 upgrades over basic search (Phase 5):
+The RAG "searching" half, with 3 upgrades over basic search:
 
     question
        │
@@ -74,8 +74,12 @@ def retrieve(question: str, doc_type: str | None = None, k: int = 4, rerank: boo
     if not rerank or not candidates:
         return candidates[:k]
 
-    # 3. Rerank: score every (question, chunk) pair, keep the best k
-    scores = get_reranker().predict([(question, d.page_content) for d in candidates])
+    # 3. Rerank: score every (question, chunk) pair, keep the best k.
+    #    If the reranker can't run (e.g. model download failed), the fused order is still good.
+    try:
+        scores = get_reranker().predict([(question, d.page_content) for d in candidates])
+    except Exception:
+        return candidates[:k]
     ranked = sorted(zip(candidates, scores), key=lambda pair: pair[1], reverse=True)
     return [doc for doc, _ in ranked[:k]]
 

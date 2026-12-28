@@ -320,4 +320,4 @@ with lab_tab:
             st.bar_chart(per_agent, color="#8b5cf6", height=230, y_label="% correct", x_label="agent")
         st.dataframe(df, width="stretch", hide_index=True)
         html('<div class="dim">❌ rows show what to improve in SUPERVISOR_PROMPT (app/agents/chat_graph.py). '
-             'Same test from the terminal: python -m learn.phase10_evaluation.step6_routing_accuracy</div>')
+             'Same test from the terminal: python -m scripts.eval_routing</div>')

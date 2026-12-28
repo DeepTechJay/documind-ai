@@ -4,7 +4,7 @@ mcp_server.py — share DocuMind's tools with ANY AI app, using MCP.
 Simple idea:
     MCP (Model Context Protocol) = a standard "plug" for AI tools. Like USB-C:
     build the tool ONCE as an MCP server, and any MCP client can use it —
-    Claude Desktop, Cursor, VS Code, or our own LangGraph agent (see learn/phase11).
+    Claude Desktop, Cursor, VS Code, or any LangChain/LangGraph agent (via langchain-mcp-adapters).
 
     Without MCP: every AI app needs its own custom code to use our tools.
     With MCP:    one server, works everywhere.

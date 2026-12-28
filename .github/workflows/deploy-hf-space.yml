@@ -1,6 +1,6 @@
 # ---------------------------------------------------------------
 # Deploy DocuMind to a FREE Hugging Face Space (a free public URL for the live demo).
-# Runs only when YOU click "Run workflow" on GitHub (Actions tab). Steps: docs/13_deployment.md
+# Runs only when YOU click "Run workflow" on GitHub (Actions tab). Steps: see README → Deployment
 #
 # Needs (GitHub repo -> Settings -> Secrets and variables -> Actions):
 #   secret   HF_WRITE_TOKEN = a Hugging Face token with WRITE permission
@@ -35,6 +35,6 @@ jobs:
           from huggingface_hub import HfApi
           HfApi(token=os.environ['HF_TOKEN']).upload_folder(
               repo_id=os.environ['HF_SPACE'], repo_type='space', folder_path='.',
-              ignore_patterns=['.git/*', '.github/*', 'tests/*', 'learn/*', 'docs/*', 'CLAUDE.md'],  # app only
+              ignore_patterns=['.git/*', '.github/*', 'tests/*', 'learning/*', 'CLAUDE.md'],  # app only
               commit_message='Deploy from GitHub Actions')
           "

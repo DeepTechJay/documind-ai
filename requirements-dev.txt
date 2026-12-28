@@ -1,18 +1,9 @@
 # ---------------------------------------------------------------
-# Everything in requirements.txt + tools for testing and the learning extras.
+# Development tools: everything in requirements.txt + tests, linting, sample-data generator.
 #   pip install -r requirements-dev.txt
 # ---------------------------------------------------------------
 -r requirements.txt
 
-# --- Tests & code style ---
-pytest==9.2.0                     # runs the tests in tests/
-ruff==0.17.8                      # checks code style (very fast linter)
-
-# --- Learning extras ---
-fpdf2==2.9.0                      # creates the sample PDFs (scripts/generate_sample_data.py)
-ragas==0.4.4                      # RAG evaluation scores (Phase 10)
-datasets==5.2.0                   # needed by Ragas (pinned to stay compatible with Hugging Face)
-crewai==1.15.56                   # another multi-agent framework, for comparison (Phase 11)
-
-# 📝 DeepEval is NOT installed: it needs an older 'click' package than Hugging Face does,
-#    so they conflict. See docs/11_evaluation_safety.md for what it is and how it compares.
+pytest==9.2.0                     # test runner (tests/)
+ruff==0.17.8                      # linter / import sorter
+fpdf2==2.9.0                      # generates the sample PDFs (scripts/generate_sample_data.py)

@@ -8,7 +8,7 @@ It creates:
                         used for RAG, extraction, OCR and the live demo
     data/training/documents.csv
                      -> 600 short labelled texts (invoice / contract / resume / policy)
-                        used to train the machine-learning classifier (Phase 3)
+                        used to train the machine-learning classifier (app/classifier.py)
 
 All companies and people are invented. The output is already committed to Git,
 so you only need to run this if you want to re-create or change the data.

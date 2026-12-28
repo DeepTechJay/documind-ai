@@ -152,7 +152,7 @@ def get_chat_graph():
 
 def route_question(question: str) -> dict:
     """Only the "reception desk": guard + supervisor. Says WHO would answer, without answering.
-    Cheap (1-2 LLM calls), so we use it to TEST routing accuracy (Agent Lab tab, Phase 10 step 6)."""
+    Cheap (1-2 LLM calls), so we use it to TEST routing accuracy (Agent Lab tab, scripts/eval_routing.py)."""
     if detect_prompt_injection(question)["is_injection"]:
         return {"agent": "guardrail", "reason": "Blocked: it looks like an attempt to change my instructions."}
     llm = resilient(lambda m: m.with_structured_output(Route))

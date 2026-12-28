@@ -11,7 +11,7 @@ Our 3 tables:
     invoices   -> one row per invoice, with clean columns (amount, vendor, due date...)
     contracts  -> one row per contract (parties, dates, notice period...)
 
-The SQL agent (Phase 8) answers questions like "total unpaid invoices?" from these tables.
+The SQL agent answers questions like "total unpaid invoices?" from these tables.
 """
 
 from datetime import date, datetime

@@ -12,6 +12,7 @@ JWT = JSON Web Token. It looks like  xxxxx.yyyyy.zzzzz :
 Anyone can READ the data, but nobody can CHANGE it without breaking the signature.
 """
 
+import hmac
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -30,7 +31,10 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
 
 def check_credentials(username: str, password: str) -> bool:
     # A demo user from .env. A real app would check a users table with HASHED passwords (e.g. bcrypt).
-    return username == settings.demo_username and password == settings.demo_password
+    # compare_digest = "timing-safe" comparison: takes the same time whether the first or last
+    # character is wrong, so attackers can't guess the password from response times.
+    return hmac.compare_digest(username, settings.demo_username) and hmac.compare_digest(
+        password, settings.demo_password)
 
 
 def create_token(username: str) -> str:
