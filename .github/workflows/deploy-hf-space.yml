@@ -1,0 +1,40 @@
+# ---------------------------------------------------------------
+# Deploy DocuMind to a FREE Hugging Face Space (a free public URL for the live demo).
+# Runs only when YOU click "Run workflow" on GitHub (Actions tab). Steps: docs/13_deployment.md
+#
+# Needs (GitHub repo -> Settings -> Secrets and variables -> Actions):
+#   secret   HF_WRITE_TOKEN = a Hugging Face token with WRITE permission
+#   variable HF_SPACE       = your Space name, e.g.  your-hf-username/documind
+# ---------------------------------------------------------------
+name: Deploy to Hugging Face Space
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Upload the code to the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_WRITE_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          pip install huggingface_hub
+          # A Space reads its settings from the top of README.md, so we add them first.
+          printf -- '---\ntitle: DocuMind\nemoji: 📄\ncolorFrom: blue\ncolorTo: green\nsdk: docker\napp_port: 7860\npinned: false\n---\n\n' > space_readme.md
+          cat README.md >> space_readme.md && mv space_readme.md README.md
+          python -c "
+          import os
+          from huggingface_hub import HfApi
+          HfApi(token=os.environ['HF_TOKEN']).upload_folder(
+              repo_id=os.environ['HF_SPACE'], repo_type='space', folder_path='.',
+              ignore_patterns=['.git/*', '.github/*', 'tests/*', 'learn/*', 'docs/*', 'CLAUDE.md'],  # app only
+              commit_message='Deploy from GitHub Actions')
+          "

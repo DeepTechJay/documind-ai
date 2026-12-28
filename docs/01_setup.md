@@ -8,7 +8,7 @@
 ## 1. What we created, and why
 
 ```
-documind/
+documind-ai/
 ├── app/
 │   ├── __init__.py      → tells Python "this folder is a package (a box of code)"
 │   └── config.py        → reads your secret keys from .env, in ONE place
@@ -38,6 +38,8 @@ documind/
 - **What:** A shopping list of packages, with **exact versions** (`langchain==1.7.1`).
 - **Analogy:** A recipe that says "200 g sugar", not "some sugar". Same recipe → same cake on every device.
 - **Command:** `pip install -r requirements.txt` installs everything on the list.
+- We have **two** lists: `requirements.txt` = what the app needs (used by Docker), and
+  `requirements-dev.txt` = that **plus** tests and learning extras (Ragas, CrewAI). On your laptop, install the dev one.
 
 ### 🔐 `.env` and `.env.example`
 - **What:** `.env` holds your secret API keys. `.env.example` is the same file with **empty** values.
@@ -83,11 +85,11 @@ documind/
 ## 3. Moving to a new computer (the full recipe)
 
 ```powershell
-git clone <your-repo-url> documind
-cd documind
+git clone https://github.com/DeepTechJay/documind-ai.git
+cd documind-ai
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # everything (app + tests + learning extras), 5-15 min
 copy .env.example .env        # then open .env and paste your keys
 python -m scripts.check_setup
 ```

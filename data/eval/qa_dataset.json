@@ -1,0 +1,42 @@
+[
+  {
+    "question": "How many days of written notice are needed to terminate the XYZ Logistics agreement?",
+    "ground_truth": "Either party can terminate the XYZ Logistics agreement with 60 days written notice.",
+    "source": "contract_xyz_logistics.pdf"
+  },
+  {
+    "question": "What is the penalty for late delivery in the XYZ Logistics contract?",
+    "ground_truth": "If a delivery is more than 48 hours late, the provider pays 2% of that month's transport fee per week of delay, up to a maximum of 10%.",
+    "source": "contract_xyz_logistics.pdf"
+  },
+  {
+    "question": "What uptime does CloudNet guarantee and what credit do we get if it is missed?",
+    "ground_truth": "CloudNet guarantees 99.5% monthly uptime; for each 0.5% below that, the customer gets a 5% credit on that month's fee.",
+    "source": "contract_cloudnet_saas.pdf"
+  },
+  {
+    "question": "How many days of paid sick leave do employees get per year?",
+    "ground_truth": "Employees get 12 days of paid sick leave per year.",
+    "source": "policy_leave.pdf"
+  },
+  {
+    "question": "How many unused annual leave days can be carried forward?",
+    "ground_truth": "Up to 10 unused annual leave days can be carried forward to the next year.",
+    "source": "policy_leave.pdf"
+  },
+  {
+    "question": "What is the hotel limit per night in metro cities?",
+    "ground_truth": "The hotel limit is up to INR 4,000 per night in metro cities.",
+    "source": "policy_expense.pdf"
+  },
+  {
+    "question": "Who must approve expense claims above INR 25,000?",
+    "ground_truth": "Claims above INR 25,000 need approval from the reporting manager and also the Finance Head.",
+    "source": "policy_expense.pdf"
+  },
+  {
+    "question": "What are Priya Sharma's main technical skills?",
+    "ground_truth": "Python, SQL, Pandas, Power BI, Excel, Scikit-learn, Statistics and PostgreSQL.",
+    "source": "resume_priya_sharma.pdf"
+  }
+]

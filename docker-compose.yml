@@ -1,0 +1,49 @@
+# ---------------------------------------------------------------
+# docker compose = start SEVERAL containers together with ONE command:
+#     docker compose up --build        (first time, or after code changes)
+#     docker compose up                (next times)
+#     docker compose down              (stop)
+#
+# Then open:  http://localhost:7860  (web UI)   and   http://localhost:8000/docs  (API)
+# ---------------------------------------------------------------
+name: documind                 # project name (containers: documind-db-1, documind-app-1)
+
+services:
+
+  # The PostgreSQL database (a ready-made official image)
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: documind
+      POSTGRES_PASSWORD: documind
+      POSTGRES_DB: documind
+    ports:
+      - "5433:5432"            # laptop port 5433 -> container 5432 (5433, so it never clashes with another Postgres)
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # keep the data when the container stops
+    healthcheck:               # "is the database ready?" — the app waits for this
+      test: ["CMD-SHELL", "pg_isready -U documind"]
+      interval: 3s
+      retries: 20
+
+  # Our app: FastAPI backend + Streamlit UI (built from the Dockerfile)
+  app:
+    build: .
+    env_file:
+      - path: .env             # your API keys
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://documind:documind@db:5432/documind   # "db" = the service above
+      LOAD_SAMPLES: "true"     # load the 9 sample documents on first start
+    ports:
+      - "7860:7860"            # web UI
+      - "8000:8000"            # API (+ docs at /docs)
+    volumes:
+      - storage:/app/storage   # vector DB, uploads, memory — kept between restarts
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  storage:

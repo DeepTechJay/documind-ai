@@ -1,0 +1,1 @@
+"""DocuMind REST API (FastAPI)."""

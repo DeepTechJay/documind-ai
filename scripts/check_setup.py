@@ -12,7 +12,8 @@ It checks, one by one:
     5. Groq really answers
     6. Gemini really answers
     7. Hugging Face token works
-    8. Docker is running
+    8. The database works (SQLite file, or PostgreSQL if you set DATABASE_URL)
+    9. Docker is running (optional: only for PostgreSQL / docker compose)
 
 Run this every time you set up the project on a NEW computer.
 """
@@ -22,13 +23,13 @@ import shutil
 import subprocess
 import sys
 
-# Make sure emojis print correctly on Windows terminals.
-sys.stdout.reconfigure(encoding="utf-8")
-
 import httpx  # a small library for calling websites
-from langchain.chat_models import init_chat_model
 
 from app.config import ENV_FILE, settings
+from app.llm import get_llm
+
+# Make sure emojis print correctly on Windows terminals.
+sys.stdout.reconfigure(encoding="utf-8")
 
 passed = 0
 failed = 0
@@ -52,10 +53,9 @@ def short(error: Exception) -> str:
     return str(error).splitlines()[0][:150]
 
 
-def test_llm(model: str, api_key: str):
-    """Ask an LLM to say OK. Gives up after 30 seconds instead of hanging."""
-    llm = init_chat_model(model, api_key=api_key, timeout=30, max_retries=1)
-    return llm.invoke("Reply with just the word: OK").text.strip()
+def test_llm(provider: str) -> str:
+    """Ask an LLM to say OK."""
+    return get_llm(provider).invoke("Reply with just the word: OK").text.strip()
 
 
 # ---------------------------------------------------------------
@@ -114,7 +114,7 @@ if not langsmith_ok:
 print("\n5) Groq answers?")
 if settings.groq_api_key:
     try:
-        reply = test_llm(f"groq:{settings.groq_model}", settings.groq_api_key)
+        reply = test_llm("groq")
         ok(f"Groq ({settings.groq_model}) said: {reply}")
     except Exception as e:
         fail(
@@ -129,7 +129,7 @@ else:
 print("\n6) Gemini answers?")
 if settings.google_api_key:
     try:
-        reply = test_llm(f"google_genai:{settings.gemini_model}", settings.google_api_key)
+        reply = test_llm("gemini")
         ok(f"Gemini ({settings.gemini_model}) said: {reply}")
     except Exception as e:
         fail(
@@ -158,15 +158,35 @@ else:
     print("  ⏭️  Skipped (no key)")
 
 # ---------------------------------------------------------------
-print("\n8) Docker running?")
+print("\n8) Database works?")
+try:
+    from sqlalchemy import text
+
+    from app.database import SessionLocal, init_db
+
+    init_db()  # creates the tables if they don't exist yet
+    with SessionLocal() as db:
+        count = db.execute(text("SELECT COUNT(*) FROM documents")).scalar()
+    kind = "PostgreSQL" if settings.database_url.startswith("postgresql") else "SQLite"
+    ok(f"{kind} database works ({count} documents stored)")
+    if count == 0:
+        print("     💡 Tip: load the 9 sample documents with:  python -m scripts.load_samples --approve")
+except Exception as e:
+    fail(f"Database failed: {short(e)}",
+         "Using PostgreSQL? Start it with 'docker compose up -d db'. "
+         "Or put a # in front of DATABASE_URL in .env to use the simple SQLite file.")
+
+# ---------------------------------------------------------------
+print("\n9) Docker running? (optional)")
 if shutil.which("docker") is None:
-    fail("Docker not installed", "Install Docker Desktop (free) from docker.com")
+    print("  ⚠️  Docker not installed. Optional: only needed for PostgreSQL / 'docker compose'.")
 else:
     result = subprocess.run(["docker", "info"], capture_output=True, text=True)
     if result.returncode == 0:
         ok("Docker is running")
     else:
-        fail("Docker is installed but not running", "Open the Docker Desktop app and wait until it says 'running'")
+        print("  ⚠️  Docker is installed but not running. Optional: open Docker Desktop if you want "
+              "PostgreSQL or 'docker compose'.")
 
 # ---------------------------------------------------------------
 print("\n" + "-" * 50)

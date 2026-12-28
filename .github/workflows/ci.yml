@@ -1,0 +1,35 @@
+# ---------------------------------------------------------------
+# CI = Continuous Integration: a robot that checks every push.
+# GitHub runs these steps on a fresh Linux computer (free for public repos).
+# Green tick ✅ on GitHub = code style OK + all tests pass. Red cross ❌ = something broke.
+# ---------------------------------------------------------------
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip                      # re-use downloads between runs (faster)
+
+      - name: Install CPU-only torch (small, no GPU needed)
+        run: pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install packages
+        run: pip install -r requirements-dev.txt
+
+      - name: Check code style (ruff)
+        run: ruff check .
+
+      - name: Run tests (no API keys needed; LLM tests are skipped)
+        run: pytest -v
