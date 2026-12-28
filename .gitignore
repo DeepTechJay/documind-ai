@@ -1,0 +1,17 @@
+# ---------------------------------------------------------------
+# Files Git should NEVER upload to GitHub.
+# ---------------------------------------------------------------
+
+# Your secret API keys (only .env.example, with no real keys, is uploaded)
+.env
+
+# The virtual environment (re-created on every device with: pip install -r requirements.txt)
+.venv/
+
+# Python's auto-generated cache files
+__pycache__/
+*.pyc
+
+# Local, personal editor / Claude settings
+.vscode/
+.claude/settings.local.json
