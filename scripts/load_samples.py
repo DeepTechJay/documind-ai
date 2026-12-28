@@ -14,7 +14,7 @@ import sys
 
 from app.config import DATA_DIR
 from app.database import Document, SessionLocal, init_db
-from app.services import review_document, upload_document
+from app.services import delete_document, review_document, upload_document
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -32,7 +32,13 @@ def main() -> None:
         return
 
     with SessionLocal() as db:
-        existing = {d.filename for d in db.query(Document).all()}
+        docs = db.query(Document).all()
+    # Documents that FAILED before (e.g. a free-tier rate limit) are removed and tried again.
+    for d in docs:
+        if d.status == "failed":
+            print(f"🔁 {d.filename} failed last time -> trying again")
+            delete_document(d.id)
+    existing = {d.filename for d in docs if d.status != "failed"}
 
     for path in sorted((DATA_DIR / "samples").iterdir()):
         if path.name in existing:
