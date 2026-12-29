@@ -255,7 +255,7 @@ FAISS saved to faiss_index/ and loaded back: 11 vectors
 ```
 - Both found the CloudNet contract (the one with the 99.5% uptime SLA) first. **Different numbers, same ranking.**
 - These are **distances**: **smaller = closer** (the opposite of similarity).
-- FAISS is saved to `outputs/faiss_index/` (ignored by Git).
+- FAISS is saved to `learning/outputs/faiss_index/` (ignored by Git).
 
 ### Retriever
 - **What it is:** a standard LangChain piece with one job: "question in → relevant chunks out" (`retriever.invoke(question)`).

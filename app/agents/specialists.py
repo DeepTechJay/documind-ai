@@ -17,7 +17,7 @@ from datetime import date
 from langchain.agents import create_agent
 from langchain.agents.middleware import ModelFallbackMiddleware
 
-from app.llm import fallback_models, get_llm
+from app.llm import model_chain
 
 from .tools import get_database_schema, get_document_text, list_documents, run_sql_query, search_documents
 
@@ -54,9 +54,9 @@ most important facts (names, dates, amounts, rules). Simple language.
 def build_agent(tools: list, system_prompt: str):
     """LLM + tools + prompt. The middleware switches to a backup model if the main one fails
     (e.g. its free daily limit is reached). Middleware = extra behaviour plugged into the agent loop."""
-    backups = fallback_models()
+    main, *backups = model_chain()
     middleware = [ModelFallbackMiddleware(*backups)] if backups else []
-    return create_agent(get_llm(), tools=tools, system_prompt=system_prompt, middleware=middleware)
+    return create_agent(main, tools=tools, system_prompt=system_prompt, middleware=middleware)
 
 
 def build_rag_agent():

@@ -12,6 +12,10 @@
 __pycache__/
 *.pyc
 
+# Hidden files created by macOS Finder / Windows Explorer
+.DS_Store
+Thumbs.db
+
 # Local, personal editor / Claude settings
 .vscode/
 .claude/settings.local.json

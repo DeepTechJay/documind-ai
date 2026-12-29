@@ -51,15 +51,17 @@ def show(events) -> None:
 
 
 print(f"\n=== Processing {source.name} (document id {doc_id}) ===")
-show(graph.stream({"document_id": doc_id, "file_path": str(path), "filename": source.name}, config,
-                  stream_mode="updates"))
+try:
+    show(graph.stream({"document_id": doc_id, "file_path": str(path), "filename": source.name}, config,
+                      stream_mode="updates"))
 
-if graph.get_state(config).next:  # the graph is waiting at human_review
-    answer = input("\nApprove this invoice? (y/n): ").strip().lower()
-    show(graph.stream(Command(resume={"approved": answer == "y"}), config, stream_mode="updates"))
+    if graph.get_state(config).next:  # the graph is waiting at human_review
+        answer = input("\nApprove this invoice? (y/n): ").strip().lower()
+        show(graph.stream(Command(resume={"approved": answer in ("y", "yes")}), config, stream_mode="updates"))
 
-with SessionLocal() as db:
-    print(f"\nFinal status in the database: {db.get(Document, doc_id).status}")
-
-delete_document(doc_id)
-print("(demo document deleted)")
+    with SessionLocal() as db:
+        print(f"\nFinal status in the database: {db.get(Document, doc_id).status}")
+finally:  # always clean up, even if a free-tier model limit stopped the workflow halfway
+    delete_document(doc_id)
+    path.unlink(missing_ok=True)
+    print("(demo document deleted)")

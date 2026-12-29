@@ -9,6 +9,43 @@ When the learner says they are done and asks to **flush** learning mode, follow 
 
 ---
 
+## 0. First session on a new device (do this FIRST)
+
+The learner gives you the repo link (https://github.com/DeepTechJay/documind-ai) or a fresh clone.
+Guide them **one step at a time**: give the step, wait until they say it worked (or paste the output), then
+the next one. The full click-by-click text is in `learning/docs/01_setup.md` → section 3. Use it.
+
+1. **Check the computer.** Apple menu  → **About This Mac**: needs **Chip: Apple M…** and **macOS 14+**.
+   Intel Mac → PyTorch 2.16 can't install → use Docker (README → Option A) instead of a venv.
+2. **Install the tools:** Python 3.12 (python.org installer), Git (`git --version` → Install), VS Code,
+   optional Docker Desktop (Apple Silicon build). Exact clicks: `01_setup.md` → Step A.
+3. **Clone + venv + packages** (`01_setup.md` → Step B):
+   `git clone …` → `cd documind-ai` → `python3.12 -m venv .venv` → `source .venv/bin/activate` →
+   `pip install -r learning/requirements.txt` → `cp .env.example .env` → `code .`
+4. **API keys, one at a time** (`01_setup.md` → Step C). For EACH key give the numbered clicks, then say
+   exactly which line of `.env` to paste it on, then wait for "done":
+
+   | Order | Service | Where to create it | `.env` line | Looks like | Needed? |
+   |---|---|---|---|---|---|
+   | 1 | Groq | console.groq.com → **API Keys** → **Create API Key** | `GROQ_API_KEY=` | `gsk_…` | required |
+   | 2 | Google Gemini | aistudio.google.com/apikey → **Create API key** | `GOOGLE_API_KEY=` | `AIza…` | strongly recommended (backup brain) |
+   | 3 | LangSmith | smith.langchain.com → ⚙️ **Settings** → **API Keys** → **Create API Key** | `LANGSMITH_API_KEY=` | `lsv2_…` | optional |
+   | 4 | Hugging Face | huggingface.co/settings/tokens → **Create new token** → type **Read** | `HF_TOKEN=` | `hf_…` | optional |
+
+   - Paste right after `=`, no spaces, no quotes, then **⌘S**. Keys are shown only once → copy immediately.
+   - **LangSmith region:** ask what their browser address bar shows after login and set `LANGSMITH_ENDPOINT`
+     (`aws.smith…` → `https://aws.api.smith.langchain.com`; the owner's old account was on AWS).
+   - Free tiers only. If any page asks for a credit card or billing, stop: it is the wrong page.
+   - **Never ask them to paste a key in the chat**, and never print or read `.env` yourself.
+5. **Check:** `python -m scripts.check_setup` → every line ✅ (⚠️ is fine for optional keys). Explain any ❌
+   using the "Fix:" line it prints.
+6. **Load the demo data:** `python -m scripts.load_samples` then `python -m scripts.load_samples --approve`.
+7. **Run it:** two terminals (venv on in both): `uvicorn app.api.main:app --reload` and
+   `streamlit run ui/app.py` → http://localhost:8501 (admin / documind123). Try the 5 quick-test buttons.
+8. Then start studying: `learning/HOW_IT_WORKS.md` (the whole project end to end), then `learning/README.md`.
+
+---
+
 ## 1. How to teach (MOST IMPORTANT)
 
 1. **Very, very simple language.** Short sentences. Everyday words. No jargon until the plain idea is clear.
@@ -29,6 +66,7 @@ When the learner says they are done and asks to **flush** learning mode, follow 
 ```
 learning/
   README.md        study order, time per phase, tips (START HERE)
+  HOW_IT_WORKS.md  the whole project end to end in simple words (one upload + one question, file by file)
   TUTOR.md         this file
   requirements.txt extra packages for the lessons:  pip install -r learning/requirements.txt
   docs/            00_read_first.md (big picture) + one lesson per phase: NN_<topic>.md (number = phase + 1)
@@ -39,6 +77,7 @@ app/, ui/, scripts/, tests/   the real product (see CLAUDE.md and README.md)
 ```
 - `learning/lessons/` = one idea at a time. `app/` = the real product built from those ideas.
 - Lessons get LLMs via `app.llm` (`get_llm` / `resilient`) and settings via `app.config`, like the app.
+- Charts and indexes from lessons go to `learning/outputs/` (`learning.lessons.common.OUTPUT_DIR`).
 
 ## 3. Phases (all ✅ built and tested)
 
@@ -70,12 +109,29 @@ app/, ui/, scripts/, tests/   the real product (see CLAUDE.md and README.md)
 - **Routing accuracy:** 23/24 (96%) → sharpened the summarizer description in `SUPERVISOR_PROMPT` → 24/24.
 - **DeepEval not installed:** needs `click<8.4`, Hugging Face hub 2.x needs `click>=8.4.2` (explained in `11_evaluation_safety.md`).
 - **CrewAI** uses its own LLM class; Groq works through CrewAI's OpenAI connector with Groq's base URL.
+- **SQL safety test found a real gap:** a test that switches off the keyword check showed that on SQLite a
+  `WITH … INSERT` was NOT undone by rollback (Python's sqlite3 driver doesn't open a transaction for it). Fix:
+  `PRAGMA query_only = ON` during agent queries. Good "why I write tests for security layers" story.
+- **CI was red from the first push:** plain `pytest` couldn't import `app` (`python -m pytest` hid it) →
+  `pythonpath = ["."]` in `pyproject.toml`.
+- **Mac support:** checked every pinned package for macOS wheels with `uv pip install --dry-run --python-platform`;
+  torch 2.16 needs macOS 14+ Apple Silicon, faiss-cpu pinned to 1.15.1 for macOS 14. Hidden `.DS_Store` files are skipped.
 - Harmless: some Hugging Face "Loading weights" lines can appear when running lessons.
 
 ## 5. Starting a session
 1. Read `CLAUDE.md`, this file, then `learning/README.md`.
-2. Ask which phase the learner is on. If new: start at "Day 0" in `learning/README.md`.
-3. Before a new phase, ask 2–3 quick recap questions on the previous one.
-4. New device? Walk them through README "Quick start", `pip install -r learning/requirements.txt`,
-   `python -m scripts.check_setup`, then `python -m scripts.load_samples` and `--approve`.
+2. New device / first time? → section 0 above, step by step.
+3. Ask which phase the learner is on. If new: `learning/HOW_IT_WORKS.md`, then "Day 0" in `learning/README.md`.
+4. Before a new phase, ask 2–3 quick recap questions on the previous one.
 5. When they run a script, ask them to paste the output and explain each part.
+6. If a lesson or doc is wrong, fix it, run `ruff check .` and `pytest`, and push only if they pass.
+
+## 6. About the learner (keep these rules)
+- **Zero budget:** free tools only, never anything that needs a credit card.
+- **Very simple language**, analogies, no overcomplication; click-by-click steps whenever they must act.
+- Uses a **Mac** (Apple Silicon, zsh, VS Code). Give Mac commands.
+- Keep the repo clean and organised; product code must keep working on a fresh clone.
+- Privacy: never put their email or keys in files, commits or outside requests.
+- Be honest in interview prep: say what is a demo (9 sample docs, one demo user, SQLite memory) and how it
+  would scale (`learning/docs/14_interview_prep.md`).
+- When they say "flush learning mode": follow the steps in `CLAUDE.md`, run the tests, push.

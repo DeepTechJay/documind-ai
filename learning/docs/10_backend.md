@@ -175,7 +175,8 @@ To switch to PostgreSQL (needs Docker Desktop running):
 | POST | `/documents/{id}/review` | `{"approved": true/false}` → resumes the paused workflow | 🔒 |
 | DELETE | `/documents/{id}` | delete it everywhere (rows, vectors, graph state) | 🔒 |
 | GET | `/invoices` | all invoice rows (sorted by due date) | 🔒 |
-| POST | `/chat` | `{"message", "thread_id"}` → runs **Workflow 2** | 🔒 |
+| POST | `/chat` | `{"message", "thread_id"}` → runs **Workflow 2** (503 if every free model is busy) | 🔒 |
+| POST | `/route` | `{"message"}` → which agent WOULD answer + why (guard + supervisor only) | 🔒 |
 
 ### Thin endpoints, logic elsewhere
 Endpoints are **short**. They check input, call `app/services.py` or `ask()`, and turn Python errors into HTTP codes:

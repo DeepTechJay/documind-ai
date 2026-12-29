@@ -121,7 +121,7 @@ def upload(file: UploadFile = File(...), user: str = Depends(get_current_user)):
     if len(content) > 10 * 1024 * 1024:
         raise HTTPException(status_code=413, detail="File too large (max 10 MB)")
     try:
-        return services.upload_document(file.filename, content)
+        return services.upload_document(file.filename or "upload.txt", content)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 

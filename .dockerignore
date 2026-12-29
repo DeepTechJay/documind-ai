@@ -9,5 +9,6 @@ outputs/
 .ruff_cache/
 .vscode/
 .claude/
+.DS_Store
 learning/
 tests/

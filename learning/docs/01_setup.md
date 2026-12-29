@@ -14,7 +14,7 @@ documind-ai/
 │   └── config.py        → reads your secret keys from .env, in ONE place
 ├── scripts/
 │   └── check_setup.py   → checks that your computer is ready
-├── docs/                → these lessons
+├── learning/            → lessons, docs and the tutor guide (removed after studying)
 ├── .env.example         → template for your secret keys (safe to share, no real keys)
 ├── .env                 → YOUR real keys (secret, never uploaded)
 ├── .gitignore           → list of files Git must never upload
@@ -86,24 +86,86 @@ documind-ai/
 
 ## 3. Moving to a new computer (the full recipe)
 
-**On a Mac** (Apple Silicon M1 or newer, macOS 14+):
-1. Install Python 3.12: go to **python.org/downloads/macos** → download the latest **Python 3.12.x macOS installer** → open it → **Continue** → **Install**.
-   (Or, if you use Homebrew: `brew install python@3.12`.) Git: run `git --version` in Terminal; if it's missing, macOS offers to install it → click **Install**.
-2. In Terminal (or VS Code → Terminal → New Terminal):
+**What you need:** a Mac with Apple Silicon (M1 or newer) and macOS 14+. Check: Apple menu  → **About This Mac** →
+"Chip: Apple M…" and "macOS 14" or higher. *(An **Intel** Mac can't install PyTorch 2.16 → use Docker: README → Option A.)*
+
+### Step A — Install the tools (once per computer)
+1. **Python 3.12:** open **python.org/downloads/macos** → under "Python 3.12.x" click **Download macOS 64-bit universal2 installer** →
+   open the downloaded `.pkg` → **Continue** → **Agree** → **Install** → enter your Mac password → **Close**.
+2. **Git:** open **Terminal** (⌘ Space → type `Terminal` → Enter) → type `git --version` → Enter.
+   If a window asks to install "command line developer tools" → click **Install** → wait → run `git --version` again.
+3. **VS Code:** **code.visualstudio.com** → **Download for Mac** → open the zip → drag **Visual Studio Code** into **Applications**.
+4. *(Optional)* **Docker Desktop:** **docker.com/products/docker-desktop** → **Download for Mac – Apple Silicon** → drag to Applications → open it once.
+
+### Step B — Get the code and install the packages
+In Terminal:
 ```bash
+cd ~                                   # your home folder
 git clone https://github.com/DeepTechJay/documind-ai.git
 cd documind-ai
-python3.12 -m venv .venv
-source .venv/bin/activate
-pip install -r learning/requirements.txt   # everything (app + tests + lesson extras), 5-15 min
-cp .env.example .env          # then open .env and paste your keys
-python -m scripts.check_setup
+python3.12 -m venv .venv               # create the private toolbox
+source .venv/bin/activate              # switch it on -> the line now starts with (.venv)
+pip install --upgrade pip
+pip install -r learning/requirements.txt   # app + tests + lesson extras, 5-15 min
+cp .env.example .env                   # your own copy of the settings file
+code .                                 # open the folder in VS Code (if "code" is unknown: VS Code → File → Open Folder → documind-ai)
 ```
+*(In VS Code, if `code` doesn't work in Terminal: press ⇧⌘P → type "shell command" → **Install 'code' command in PATH**.)*
+
+### Step C — Get your free API keys (no credit card anywhere)
+Open `.env` in VS Code (left sidebar → click `.env`). For each key below: create it, **copy** it, and paste it
+**right after the `=`** on its line, with no spaces and no quotes. Example: `GROQ_API_KEY=gsk_abc123...`
+Save with **⌘S**. *(Finder hides files starting with a dot; VS Code shows them. That's normal.)*
+
+**1. Groq: the main AI brain (required)**
+1. Go to **console.groq.com** → **Log in** (Google, GitHub or email).
+2. In the left menu click **API Keys** → **Create API Key**.
+3. Name: `documind` → **Submit**.
+4. Click **Copy**. ⚠️ The key is shown **only once**. If you lose it, delete it and create a new one.
+5. In `.env`, paste it after **`GROQ_API_KEY=`** (line starts with `gsk_`).
+
+**2. Google Gemini: the backup brain (strongly recommended)**
+1. Go to **aistudio.google.com/apikey** → sign in with a Google account → accept the terms if asked.
+2. Click **Create API key** → pick **Create API key in new project** (or choose an existing project).
+3. Click the **copy** icon next to the new key.
+4. In `.env`, paste it after **`GOOGLE_API_KEY=`** (it starts with `AIza`).
+   *Free tier: no billing account needed. Don't click "Set up billing".*
+
+**3. LangSmith: tracing dashboard (optional, very nice for interviews)**
+1. Go to **smith.langchain.com** → **Sign up** (choose the free **Developer** plan).
+2. Click the **⚙️ Settings** gear (bottom-left) → **API Keys** → **Create API Key**.
+3. Description: `documind`, type **Personal Access Token** → **Create API Key** → **Copy** (shown only once).
+4. In `.env`, paste it after **`LANGSMITH_API_KEY=`** (starts with `lsv2_`).
+5. ⚠️ **Look at your browser's address bar** and set `LANGSMITH_ENDPOINT` to match it:
+
+   | Address bar starts with | Put in `.env` |
+   |---|---|
+   | `smith.langchain.com` | `LANGSMITH_ENDPOINT=https://api.smith.langchain.com` |
+   | `eu.smith.langchain.com` | `LANGSMITH_ENDPOINT=https://eu.api.smith.langchain.com` |
+   | `aws.smith.langchain.com` | `LANGSMITH_ENDPOINT=https://aws.api.smith.langchain.com` |
+
+   Wrong match = `403 Forbidden` even with a correct key. No key at all = tracing simply switches off.
+
+**4. Hugging Face: token for model downloads (optional)**
+1. Go to **huggingface.co** → **Sign Up** (or log in).
+2. Click your **profile picture** (top-right) → **Settings** → **Access Tokens** (or open **huggingface.co/settings/tokens**).
+3. **+ Create new token** → Token type **Read** → name `documind` → **Create token** → **Copy**.
+4. In `.env`, paste it after **`HF_TOKEN=`** (starts with `hf_`).
+
+Leave every other line in `.env` as it is: the defaults already work.
+
+### Step D — Check everything
+```bash
+python -m scripts.check_setup          # every line should be ✅ (⚠️ only for optional things)
+python -m scripts.load_samples         # load the 9 sample documents
+python -m scripts.load_samples --approve
+```
+Then start the app (two terminals, venv on in both: `source .venv/bin/activate`):
+`uvicorn app.api.main:app --reload` and `streamlit run ui/app.py` → **http://localhost:8501** (admin / documind123).
+
 **On Windows (PowerShell):** same steps, but `python -m venv .venv`, `.\.venv\Scripts\Activate.ps1` and `copy .env.example .env`.
 
-> An **Intel** Mac can't install PyTorch 2.16 (no Intel Mac build). Use Docker there: README → Option A.
-Your keys are **not** on GitHub (that's the point), so keep them somewhere safe, like a password manager.
-You can also just create new free keys on the new device.
+Your keys are **not** on GitHub (that's the point). Keep them in a password manager, or just create new free keys.
 
 ---
 

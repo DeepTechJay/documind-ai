@@ -194,7 +194,7 @@ Things to know about the free tier:
 2. When it's green, open your Space. It shows **Building** (~10 min the first time), then **Running**.
 3. Your live URL is the Space page. Put it on your resume and GitHub README! 🎉
 
-The workflow uploads the app files (not `learning/lessons/`, `docs/`, `tests/`) and adds the small settings
+The workflow uploads the app files (not `learning/`, `tests/`, `.github/`, `CLAUDE.md`) and adds the small settings
 block that Spaces needs at the top of `README.md` (`sdk: docker`, `app_port: 7860`).
 
 **Alternative:** Render.com also has a free tier for Docker web services (it sleeps after 15 minutes

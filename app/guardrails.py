@@ -40,7 +40,6 @@ def check_patterns(text: str) -> str | None:
 
 
 # --- 1b. AI model check ------------------------------------------------------
-PROMPT_GUARD_MODEL = "meta-llama/llama-prompt-guard-2-86m"
 
 
 def prompt_guard_score(text: str) -> float | None:
@@ -54,7 +53,7 @@ def prompt_guard_score(text: str) -> float | None:
         from groq import Groq
 
         response = Groq(api_key=settings.groq_api_key, timeout=10).chat.completions.create(
-            model=PROMPT_GUARD_MODEL, messages=[{"role": "user", "content": text[:2000]}]
+            model=settings.prompt_guard_model, messages=[{"role": "user", "content": text[:2000]}]
         )
         return float(response.choices[0].message.content)
     except Exception as e:

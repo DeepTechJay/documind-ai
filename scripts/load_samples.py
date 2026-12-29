@@ -14,6 +14,7 @@ import sys
 
 from app.config import DATA_DIR
 from app.database import Document, SessionLocal, init_db
+from app.documents import SUPPORTED_TYPES
 from app.services import delete_document, review_document, upload_document
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -41,6 +42,8 @@ def main() -> None:
     existing = {d.filename for d in docs if d.status != "failed"}
 
     for path in sorted((DATA_DIR / "samples").iterdir()):
+        if path.suffix.lower() not in SUPPORTED_TYPES:  # e.g. the hidden .DS_Store file macOS creates
+            continue
         if path.name in existing:
             print(f"⏭️  {path.name} already loaded")
             continue

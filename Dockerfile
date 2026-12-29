@@ -36,9 +36,10 @@ RUN useradd -m -u 1000 user && mkdir -p storage .cache && chown -R user /app
 USER user
 
 # 7. Download the two small local models now, so the app starts fast later
+#    (names come from app/config.py, the same place the app reads them from)
 RUN python -c "from sentence_transformers import SentenceTransformer, CrossEncoder; \
-SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2'); \
-CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2')"
+from app.config import settings; \
+SentenceTransformer(settings.embedding_model); CrossEncoder(settings.reranker_model)"
 
 # 8. The web UI port (7860 = the port Hugging Face Spaces expects)
 EXPOSE 7860 8000

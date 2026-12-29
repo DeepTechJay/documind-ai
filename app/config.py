@@ -58,6 +58,7 @@ class Settings(BaseSettings):
     # Backup Gemini models, tried after the main Gemini model (each has its own free limit).
     gemini_fallback_models: str = "gemini-3.1-flash-lite"
     ollama_model: str = "qwen2.5:3b"  # only if you install Ollama (optional)
+    prompt_guard_model: str = "meta-llama/llama-prompt-guard-2-86m"  # attack detector on Groq (guardrails.py)
 
     # --- LangSmith (tracing) ---
     langsmith_api_key: str = ""
@@ -88,3 +89,8 @@ class Settings(BaseSettings):
 
 # Create the settings ONCE. Every other file imports this same object.
 settings = Settings()
+
+# Tracing switched on but no LangSmith key yet? Switch it off, instead of printing an error on every LLM call.
+if settings.langsmith_tracing and not settings.langsmith_api_key:
+    settings.langsmith_tracing = False
+    os.environ["LANGSMITH_TRACING"] = "false"

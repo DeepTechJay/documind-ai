@@ -50,7 +50,10 @@ def train_classifier() -> Pipeline:
 def get_classifier() -> Pipeline:
     """Load the saved model, or train it the first time (takes ~1 second)."""
     if MODEL_FILE.exists():
-        return joblib.load(MODEL_FILE)
+        try:
+            return joblib.load(MODEL_FILE)
+        except Exception:  # file damaged or saved by a different scikit-learn version -> train again
+            pass
     return train_classifier()
 
 

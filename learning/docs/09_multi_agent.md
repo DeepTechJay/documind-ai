@@ -249,9 +249,9 @@ Notice: for the blocked message, `supervisor` never runs.
 
 ```python
 def build_agent(tools, system_prompt):
-    backups = fallback_models()
+    main, *backups = model_chain()          # same 5-model chain as resilient()
     middleware = [ModelFallbackMiddleware(*backups)] if backups else []
-    return create_agent(get_llm(), tools=tools, system_prompt=system_prompt, middleware=middleware)
+    return create_agent(main, tools=tools, system_prompt=system_prompt, middleware=middleware)
 ```
 - `create_agent` (LangChain v1) builds the **ReAct loop** for you: *think → call a tool → read the result → think again → ... → final answer*. Under the hood it is a small LangGraph graph. In `07_langgraph_basics.md` you built the same loop by hand.
 - **Middleware** = extra behaviour plugged into the agent loop. `ModelFallbackMiddleware` switches to a backup model if the main one fails (for example, the free daily limit is reached).
@@ -287,7 +287,10 @@ if not lowered.startswith(("select", "with")) or re.search(FORBIDDEN_SQL, lowere
 3. No `;` inside → no sneaking in a second statement.
 4. Only 50 rows max → no giant results flooding the LLM.
 5. Errors are returned as **text** ("SQL error: ... Check the schema and try again"), not crashes. The agent reads the error and fixes its own query. This is **self-correction**.
-- 💡 In production you would ALSO use a **read-only database user**. Code checks are layer 1; database permissions are layer 2. Interviewers love "defence in depth".
+6. **Layer 2, the database itself refuses to write:** the query runs in a transaction that is always rolled back,
+   with `PRAGMA query_only = ON` (SQLite) or `SET TRANSACTION READ ONLY` (PostgreSQL). A test switches layer 1 off
+   on purpose and proves a sneaky `WITH ... INSERT` still changes nothing (`tests/test_sql_tool.py`).
+- 💡 In production you would ALSO use a **read-only database user** (layer 3). Interviewers love "defence in depth".
 
 ### What you'll see (step 3, sketched)
 ```
@@ -353,7 +356,7 @@ Where the numbers come from (sample data):
 
 | Brick | One-line job | Used by |
 |---|---|---|
-| `llm.py` | `get_llm()`, `fallback_models()`, `resilient()`: main model + automatic backups (gpt-oss-120b → qwen3.8-27b → gpt-oss-20b → Gemini) | everything that calls an LLM |
+| `llm.py` | `get_llm()`, `model_chain()`, `resilient()`: main model + automatic backups (gpt-oss-120b → qwen3.8-27b → gpt-oss-20b → Gemini ×2; providers without a key are skipped) | everything that calls an LLM |
 | `documents.py` | File → LangChain `Document` pages (PyPDF, RapidOCR for images, plain .txt) with `source` + `page` metadata | `load`, `index` nodes |
 | `classifier.py` | TF-IDF + Logistic Regression first; LLM only if confidence < 60% | `classify` node |
 | `schemas.py` + `extraction.py` | Pydantic forms + `with_structured_output` at temperature 0 | `extract` node |

@@ -9,13 +9,14 @@ You will learn:
     - when to use which
 """
 
-from app.llm import get_llm
+from app.config import settings
+from app.llm import get_llm, split_names
 
 prompt = "Suggest ONE creative name for an AI app that reads documents. Reply with only the name."
 
-# We use the Qwen model here: it shows the temperature effect very clearly.
+# We use the first BACKUP Groq model from .env (Qwen): it shows the temperature effect very clearly.
 # (gpt-oss is a "reasoning" model: it thinks first, so its answers vary less.)
-MODEL = "qwen/qwen3.8-27b"
+MODEL = split_names(settings.groq_fallback_models)[0]
 
 for temp in [0, 1.5]:
     llm = get_llm("groq", temperature=temp, model=MODEL)

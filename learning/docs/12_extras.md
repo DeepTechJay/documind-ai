@@ -132,7 +132,7 @@ This shows the real power of MCP: a different AI app, **zero new code**. It's op
    - `cwd` = start inside the repo. `PYTHONPATH` is a backup that makes `app` findable even if `cwd` is ignored.
    - Your `.env` keys are found automatically: `app/config.py` loads `.env` from the repo folder, wherever the program starts.
    - If the file already has other content, add only the `"documind": {...}` part inside `"mcpServers"`.
-5. Save. **Fully quit** Claude Desktop (right-click its icon in the taskbar tray → **Quit**), then open it again.
+5. Save. **Fully quit** Claude Desktop (menu bar **Claude → Quit Claude**, or ⌘Q), then open it again.
 6. In a new chat, open the **tools / connectors** menu (near the message box). You should see **documind** with its 5 tools.
 7. Ask: *"Using documind, how many invoices are unpaid?"* Claude asks permission to use the tool → click **Allow**.
 
@@ -223,7 +223,7 @@ LLM_PROVIDER=ollama
 ```
 - `get_llm()` now returns the Ollama model everywhere. **No other code changes.** That's the payoff of the `get_llm()` brick from Phase 1.
 - Embeddings and reranking are **already local** (Hugging Face models), and the database is local too.
-- Backup models are switched off when the provider isn't Groq.
+- Backup models are switched off for Ollama (a local model has no rate limits). With `LLM_PROVIDER=gemini`, Gemini goes first and Groq becomes the backup.
 - ⚠️ Small local models are **weaker at tool calling**, so agents may make more mistakes. (And if a Groq key is still in `.env`, the Prompt Guard check from `app/guardrails.py` still calls Groq. Leave `GROQ_API_KEY` empty for a 100% offline run; the regex rules still protect you.)
 
 🎤 *Interview:* "I made the LLM provider a config setting, so DocuMind can run fully local with Ollama for sensitive documents, at the cost of some quality."

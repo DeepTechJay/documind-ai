@@ -55,7 +55,8 @@ def load_document(path: str | Path, source_name: str | None = None) -> list[Docu
     elif suffix in IMAGE_TYPES:
         pages = [Document(page_content=ocr_image(path), metadata={"page": 0})]
     elif suffix == ".txt":
-        pages = [Document(page_content=path.read_text(encoding="utf-8"), metadata={"page": 0})]
+        # errors="replace": a file saved in another encoding still loads (odd characters become �)
+        pages = [Document(page_content=path.read_text(encoding="utf-8", errors="replace"), metadata={"page": 0})]
     else:
         raise ValueError(f"Unsupported file type '{suffix}'. Use: {', '.join(sorted(SUPPORTED_TYPES))}")
 

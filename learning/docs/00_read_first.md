@@ -64,7 +64,7 @@ This is exactly the kind of work **HeapTrace** does for its clients: *"AI-powere
 3. EXTRACT     → {invoice_no: 123, amount: 50000, vendor: "ABC"}   (LLM)
    │
    ▼
-4. SAVE        → details go into the PostgreSQL database
+4. SAVE        → details go into the database (SQLite file locally, PostgreSQL in Docker)
    │
    ▼
 5. CHUNK + EMBED → text is cut into small pieces, turned into numbers,
@@ -81,11 +81,11 @@ This is exactly the kind of work **HeapTrace** does for its clients: *"AI-powere
    │
    ├──► 📚 RAG Agent         → for questions about document text
    ├──► 🔢 SQL Agent         → for numbers/totals from the database   ✅ picked
-   ├──► 📝 Extraction Agent  → for pulling details out of a new document
-   └──► ✂️ Summarizer Agent  → for "summarize this contract"
+   ├──► ✂️ Summarizer Agent  → for "summarize this contract"
+   └──► 💬 General           → for "hi" / "what can you do?"
    │
    ▼
-💬 "You owe ABC Traders ₹1,25,000 across 3 unpaid invoices."
+💬 "You owe ABC Traders INR 53,100 (invoice INV-2026-001, unpaid)."
 ```
 
 That's the whole project. Everything else (FastAPI, Docker, testing...) is about making this **usable, reliable and shareable**.
@@ -134,12 +134,12 @@ Format for each: **What is it** → **Real-life example** → **Where we use it 
 - **What:** Forcing the LLM to answer in a **fixed format** (like a form), instead of free text.
 - **Example:** Instead of "The invoice is from ABC and it's for fifty thousand", we get:
   `{"vendor": "ABC", "amount": 50000}`
-- **In DocuMind:** The Extraction Agent. A computer can easily save this into a database.
+- **In DocuMind:** The extract step of the upload workflow (`app/extraction.py`). A computer can easily save this into a database.
 
 #### 8. Tool calling (Function calling)
 - **What:** The LLM **cannot do things by itself** (it can't search a database or check the weather). But it can **ask** your code to do it.
 - **Example:** Like a boss who can't use the computer but says *"Ravi, please run this report for me."* Ravi (your code) runs it and gives the result back.
-- **In DocuMind:** The LLM says "call `get_unpaid_invoices(vendor='ABC')`" → our Python runs it → LLM reads the result and answers.
+- **In DocuMind:** The SQL agent's LLM says "call `run_sql_query(query="SELECT SUM(total_amount) FROM invoices WHERE payment_status='unpaid'")`" → our Python runs it → the LLM reads the result and answers.
 
 #### 9. Embeddings
 - **What:** Turning text into a **list of numbers** so that texts with similar meaning get similar numbers.
@@ -150,11 +150,11 @@ Format for each: **What is it** → **Real-life example** → **Where we use it 
 #### 10. Hugging Face
 - **What:** A free website + library with **thousands of free AI models** you can download.
 - **Example:** Like GitHub, but for AI models.
-- **In DocuMind:** Free embedding model + free classifier model.
+- **In DocuMind:** Free embedding model (all-MiniLM-L6-v2) + free reranker model (ms-marco cross-encoder), both run on your laptop.
 
 #### 11. Open-source LLMs & Ollama
 - **What:** LLMs whose files you can **download and run on your own laptop**, for free, even without internet. **Ollama** is the app that makes this easy.
-- **In DocuMind:** Backup brain that works offline. (Your laptop has 32 GB RAM — enough for good models.)
+- **In DocuMind:** Optional backup brain that works offline (`LLM_PROVIDER=ollama`). Small models like qwen2.5:3b run fine on an Apple Silicon Mac.
 
 #### 12. Fine-tuning / LoRA (just know the idea)
 - **What:** Fine-tuning = teaching an existing model more, using your own examples. LoRA = a cheap way to do it by training only a small add-on piece.
@@ -214,7 +214,7 @@ But real work isn't a straight line:
 - **What:** Instead of one AI doing everything, you have **a team of specialist AIs**.
 - **Supervisor pattern:** A manager AI reads the request and sends it to the right specialist.
 - **Example:** A hospital reception (supervisor) sending you to the right department.
-- **In DocuMind:** Supervisor → RAG / SQL / Extraction / Summarizer agents.
+- **In DocuMind:** Supervisor → RAG / SQL / Summarizer agents (+ a General reply for greetings).
 
 #### Agent loop (ReAct = Reason + Act)
 ```
@@ -372,45 +372,38 @@ Question → turn into numbers → find closest chunks → give chunks + questio
                                │
 ┌──────────────────────────────▼───────────────────────────────────┐
 │  🧠 LangGraph  (the flowchart)                                    │
-│     Supervisor → RAG agent / SQL agent / Extract / Summarize      │
+│     Supervisor → RAG agent / SQL agent / Summarizer / General     │
 │     + Memory (checkpointer)  + Human approval (interrupt)         │
 │                                                                   │
 │  🧰 LangChain (the bricks: models, prompts, tools, retrievers)    │
 └───────┬───────────────┬──────────────────┬───────────────────────┘
         │               │                  │
    ┌────▼────┐    ┌─────▼──────┐    ┌──────▼───────┐
-   │ 🤖 LLMs │    │ 📚 ChromaDB│    │ 🗄️ PostgreSQL │
-   │ Groq /  │    │ (vectors)  │    │ (invoice data)│
+   │ 🤖 LLMs │    │ 📚 ChromaDB│    │ 🗄️ SQL DB     │
+   │ Groq /  │    │ (vectors)  │    │SQLite/Postgres│
    │ Gemini /│    └────────────┘    └──────────────┘
    │ Ollama  │
    └─────────┘
    
-   Around everything: 🐳 Docker · 🔍 LangSmith · ✅ Ragas/DeepEval · 🔁 GitHub Actions
+   Around everything: 🐳 Docker · 🔍 LangSmith · ✅ pytest + Ragas + LLM-as-judge · 🔁 GitHub Actions
 ```
 
 ---
 
-## Part 5 — Your machine check ✅
+## Part 5 — What your computer needs ✅
 
-| Item | Status |
+| Item | Why |
 |---|---|
-| Python 3.12 | ✅ Installed |
-| pip | ✅ Installed |
-| Git | ✅ Installed |
-| Docker Desktop | ✅ Installed & running |
-| RAM 32 GB | ✅ Great — can run 7–8B local models |
-| GPU (Intel Arc) | ⚠️ Fine — local models will run on CPU (a bit slower, still OK). Groq/Gemini are fast anyway. |
-| Disk 480 GB free | ✅ Plenty |
-| PostgreSQL | ⏳ Not needed to install — we'll run it **inside Docker** |
-| Ollama | ⏳ We'll install in a later phase (free) |
-| Tesseract OCR | ⏳ We'll install in the RAG phase (free) |
+| Mac with Apple Silicon (M1 or newer), macOS 14+ | PyTorch 2.16 has no Intel-Mac build (Intel Mac → use Docker) |
+| Python 3.12 + Git | run the code |
+| VS Code | edit + terminal |
+| Docker Desktop (optional) | PostgreSQL + `docker compose` |
+| ~8 GB free disk | packages (~3 GB) + small local models |
+| Nothing else | OCR (RapidOCR) and the local AI models install with `pip` |
 
-### Free accounts to create (no credit card!) — before Phase 1
-1. **Groq** → console.groq.com → create API key
-2. **Google AI Studio** → aistudio.google.com → "Get API key"
-3. **LangSmith** → smith.langchain.com → free Developer plan → API key
-4. **Hugging Face** → huggingface.co → create account → Access Token (read)
-5. **GitHub** → if you don't already have an account
+### Free accounts to create (no credit card!)
+Groq, Google AI Studio, LangSmith (optional), Hugging Face (optional), GitHub.
+👉 Click-by-click steps, and exactly where each key goes in `.env`: **`learning/docs/01_setup.md` → "Get your free API keys"**.
 
 > 🔐 **Rule:** API keys are like passwords. Never paste them in code or share them. We'll keep them in a private `.env` file that never goes to GitHub.
 

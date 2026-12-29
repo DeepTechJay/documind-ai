@@ -7,7 +7,7 @@ from pathlib import Path
 from langchain_core.documents import Document
 
 from app.config import DATA_DIR
-from app.documents import load_document
+from app.documents import SUPPORTED_TYPES, load_document
 from app.vectorstore import splitter
 
 SAMPLES = DATA_DIR / "samples"
@@ -19,6 +19,8 @@ def sample_pages() -> list[Document]:
     """Load all 9 sample documents. The type comes from the file name (invoice_..., contract_...)."""
     pages = []
     for path in sorted(SAMPLES.iterdir()):
+        if path.suffix.lower() not in SUPPORTED_TYPES:  # skip hidden files like macOS's .DS_Store
+            continue
         doc_type = path.stem.split("_")[0].replace("scanned", "invoice")
         for page in load_document(path):
             page.metadata["doc_type"] = doc_type

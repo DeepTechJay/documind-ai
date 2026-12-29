@@ -23,8 +23,8 @@ try:
     models = [m["name"] for m in httpx.get("http://localhost:11434/api/tags", timeout=3).json()["models"]]
 except httpx.HTTPError:
     print("❌ Ollama is not running. It's optional. To try it (free):")
-    print("   1. Download and install it from https://ollama.com/download (Windows).")
-    print(f"   2. In PowerShell run:   ollama pull {settings.ollama_model}     (~2 GB download)")
+    print("   1. Download and install it from https://ollama.com/download (Download for macOS).")
+    print(f"   2. In Terminal run:   ollama pull {settings.ollama_model}     (~2 GB download)")
     print("   3. Run this script again.")
     raise SystemExit(0)
 

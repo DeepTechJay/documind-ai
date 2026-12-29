@@ -3,7 +3,8 @@ STEP 2 — CrewAI: another way to build multi-agent apps (compare with LangGraph
 
 Run:   python -m learning.lessons.phase11_extras.step2_crewai_comparison
 Needs: pip install -r learning/requirements.txt   (CrewAI is a lesson-only package)
-Tip: if Groq says "rate limit", run with Gemini:   $env:LLM_PROVIDER="gemini"; python -m ...
+Tip: if Groq says "rate limit", run with Gemini:
+       LLM_PROVIDER=gemini python -m learning.lessons.phase11_extras.step2_crewai_comparison
 
 Simple idea:
     LangGraph = YOU draw the flowchart (nodes, edges, state). Full control.

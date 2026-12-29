@@ -71,9 +71,10 @@ Use **STAR**: Situation → Task → Action → Result. Real things that happene
    *A:* I built `resilient()` (`with_fallbacks`) and `ModelFallbackMiddleware` so calls fall back
    gpt-oss-120b → qwen → gpt-oss-20b → Gemini. Ragas ran one job at a time to stay under 8k tokens/min.
    *R:* The app keeps working when a model is exhausted. → `03_langchain_core.md`, `11_evaluation_safety.md`
-2. **Data leakage in the classifier.** *S:* accuracy looked too perfect. *A:* found 100 duplicate rows that
-   appeared in both train and test; removed duplicates before splitting. *R:* honest accuracy, and I
-   learned to check for leakage first. → `04_ml_nlp.md`
+2. **Data leakage in the classifier.** *S:* the training CSV has 100 duplicate rows (real data always has
+   some; ours were added on purpose to practise this). *A:* EDA found them; I removed duplicates BEFORE the
+   train/test split, otherwise the same text sits in both and the score looks too good. *R:* honest accuracy,
+   and I learned to check for leakage first. → `04_ml_nlp.md`
 3. **Retired model names.** Free models disappear (404 errors). Model names live in `.env`, not code,
    so the fix was a one-line config change. → `01_setup.md`
 4. **Structured output failures.** Some models sent `null` for required fields and the tool call was

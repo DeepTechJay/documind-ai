@@ -15,6 +15,7 @@ Simple idea:
       approve -> continue    reject -> stop    EDIT -> continue with corrected data
 """
 
+import math
 from typing import TypedDict
 
 from langgraph.checkpoint.memory import InMemorySaver
@@ -37,10 +38,12 @@ def human_approval(state: PaymentState) -> dict:
     # ⏸️ The graph STOPS here. The dict is shown to the human. The return value of interrupt()
     #    is whatever the human sends back with Command(resume=...).
     answer = interrupt({"question": "Approve this payment?", "vendor": state["vendor"], "amount": state["amount"]})
-    if answer == "y":
+    if answer in ("y", "yes"):
         return {"status": "approved"}
-    try:  # did the human type a corrected amount (a number)?
-        return {"status": "approved", "amount": float(answer)}
+    try:  # did the human type a corrected amount (a real, positive number)?
+        amount = float(answer)
+        if math.isfinite(amount) and amount > 0:  # "nan", "inf" and "-5" are not valid amounts
+            return {"status": "approved", "amount": amount}
     except ValueError:
         pass
     return {"status": "rejected"}

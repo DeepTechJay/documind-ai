@@ -36,7 +36,8 @@ for chunk in llm.stream(prompt):          # each 'chunk' is a small piece of the
         first_piece_time = time.time() - start
     print(chunk.text, end="", flush=True)  # print without a new line, show it right away
 
-print(f"\n⏱️  First words appeared after only {first_piece_time:.1f}s.")
+if first_piece_time is not None:
+    print(f"\n⏱️  First words appeared after only {first_piece_time:.1f}s.")
 
 # 👉 Total time is about the same. But with streaming the user sees
 #    words almost immediately, so the app FEELS much faster.

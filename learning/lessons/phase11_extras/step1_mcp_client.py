@@ -61,5 +61,5 @@ asyncio.run(main())  # MCP clients are "async" (they wait for another program), 
 
 # 👉 Same server, other clients: Claude Desktop / Cursor can use DocuMind by adding this to their
 #    MCP config (see learning/docs/12_extras.md):
-#      "documind": {"command": "<repo>/.venv/Scripts/python.exe", "args": ["-m", "app.mcp_server"],
+#      "documind": {"command": "<repo>/.venv/bin/python", "args": ["-m", "app.mcp_server"],
 #                   "cwd": "<repo>"}

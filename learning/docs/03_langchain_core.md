@@ -204,12 +204,18 @@ return result.model_dump()     # Pydantic object -> plain dict (easy to save as 
 - **Analogy:** a spare tyre. Better, a row of spare tyres.
 - Why: free Groq allows ~100 requests/day **per model**. When the main model says `429` (limit hit) or is busy:
   ```
-  gpt-oss-120b  ->  qwen3.8-27b  ->  gpt-oss-20b  ->  Gemini
+  gpt-oss-120b  ->  qwen3.8-27b  ->  gpt-oss-20b  ->  Gemini 3.5 flash-lite  ->  Gemini 3.1 flash-lite
   ```
-  (backup names come from `GROQ_FALLBACK_MODELS` in `.env`; Gemini is added only if you have a Google key.)
+  All names come from `.env` (`GROQ_MODEL`, `GROQ_FALLBACK_MODELS`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS`).
+  `model_chain()` builds this list. A provider **without a key is skipped** (no wasted failing calls);
+  with `LLM_PROVIDER=gemini` Gemini goes first; no key at all = one clear error message.
 ```python
 llm = resilient()                                                  # plain chat model + backups
 llm = resilient(lambda m: m.with_structured_output(InvoiceData))   # structured output + backups
+
+# inside resilient():
+main, *backups = [build(m) for m in model_chain(temperature)]
+return main.with_fallbacks(backups) if backups else main
 ```
 - The `build` function is applied to **every** model, so the backups also return an `InvoiceData`.
 - Inside, it is LangChain's `.with_fallbacks([...])`, which every Runnable has.

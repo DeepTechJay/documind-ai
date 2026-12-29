@@ -15,14 +15,14 @@ learning/lessons/phase3_ml_nlp/
 └── step6_clustering.py           → find groups with NO labels (K-Means, PCA)
 app/classifier.py                 → DocuMind's real "hybrid ML → LLM" classifier
 data/training/documents.csv       → 600 labelled example texts (text, label)
-outputs/                          → charts are saved here (gitignored)
+learning/outputs/                 → charts are saved here (gitignored, created automatically)
 ```
 
 Run any step from the project folder (venv on):
 ```bash
 python -m learning.lessons.phase3_ml_nlp.step1_eda
 ```
-> 💡 Run **step 1 first**: it creates the `outputs/` folder that steps 3 and 6 save charts into.
+> 💡 Charts are saved in `learning/outputs/` (created automatically). Open them from VS Code's sidebar.
 > Only **step 5** calls an LLM. All the others are free, offline and fast.
 > Steps 4–6 download a free ~90 MB model the first time.
 
@@ -64,7 +64,7 @@ policy       94
 contract  21.9  19.0  28.0
 invoice   16.3  12.0  20.0
 ...
-📊 Chart saved: ...\outputs\eda.png  (open it in VS Code)
+📊 Chart saved: .../learning/outputs/eda.png  (open it in VS Code)
 ```
 
 ### 🚨 The big lesson: duplicates cause **data leakage**
@@ -159,7 +159,7 @@ Random Forest             100.0%     100.0%       0.54s
     invoice        1.00      1.00      1.00        30
     policy         1.00      1.00      1.00        19
     resume         1.00      1.00      1.00        30
-📊 Saved outputs/confusion_matrix.png  (the diagonal = correct answers)
+📊 Saved learning/outputs/confusion_matrix.png  (the diagonal = correct answers)
 
 === Top 6 clue-words per class ===
   contract : agreement, months, per month, between, and, service
@@ -316,7 +316,7 @@ cluster
 3               0       73       0       0
 
 Agreement with the real labels (Adjusted Rand Index): 1.00  (1.0 = perfect, 0 = random)
-📊 Saved outputs/clusters.png
+📊 Saved learning/outputs/clusters.png
 ```
 - Each cluster holds exactly one document type. Embeddings alone separated them perfectly (easy template data again).
 - Cluster numbers (0, 1, 2, 3) are just names. K-Means doesn't know "invoice"; you look inside to name them.

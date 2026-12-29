@@ -74,9 +74,24 @@ def run_sql_query(query: str) -> str:
         return "Error: only a single read-only SELECT query is allowed."
     try:
         with engine.connect() as conn:
-            result = conn.execute(text(cleaned))
-            rows = result.fetchmany(50)  # never return huge results
-            columns = list(result.keys())
+            # 2nd safety layer: the DATABASE itself refuses to write, so even a trick query that
+            # slips past the word check above cannot change anything.
+            #   PostgreSQL -> a READ ONLY transaction    SQLite -> PRAGMA query_only = ON
+            # And the transaction is always rolled back (undone) at the end.
+            sqlite = conn.dialect.name == "sqlite"
+            transaction = conn.begin()
+            try:
+                if sqlite:
+                    conn.exec_driver_sql("PRAGMA query_only = ON")
+                elif conn.dialect.name == "postgresql":
+                    conn.execute(text("SET TRANSACTION READ ONLY"))
+                result = conn.execute(text(cleaned))
+                rows = result.fetchmany(50)  # never return huge results
+                columns = list(result.keys())
+            finally:
+                transaction.rollback()
+                if sqlite:  # this connection goes back to the pool: make it writable again for the app
+                    conn.exec_driver_sql("PRAGMA query_only = OFF")
     except Exception as e:
         return f"SQL error: {str(e).splitlines()[0]}. Check the schema and try again."
     if not rows:

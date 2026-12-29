@@ -35,21 +35,26 @@ print("\n2. Without token ->", httpx.get(f"{API}/documents").status_code, "(401 
 # 3. Upload a document (multipart file upload)
 sample = DATA_DIR / "samples" / "policy_leave.pdf"
 r = httpx.post(f"{API}/documents", headers=headers, files={"file": (sample.name, sample.read_bytes())}, timeout=180)
+r.raise_for_status()
 print("\n3. Upload ->", r.status_code, r.json())
 new_id = r.json()["document_id"]
 
-# 4. List documents
-docs = httpx.get(f"{API}/documents", headers=headers).json()
-print(f"\n4. {len(docs)} documents in DocuMind:", [d["filename"] for d in docs][:5], "...")
+try:
+    # 4. List documents
+    docs = httpx.get(f"{API}/documents", headers=headers).json()
+    print(f"\n4. {len(docs)} documents in DocuMind:", [d["filename"] for d in docs][:5], "...")
 
-# 5. Chat — the same thread_id keeps the conversation going (memory)
-thread = None
-for question in ["How many sick leave days do employees get?", "And how many annual leave days?"]:
-    r = httpx.post(f"{API}/chat", headers=headers, json={"message": question, "thread_id": thread}, timeout=180)
-    data = r.json()
-    thread = data["thread_id"]
-    print(f"\n🙋 {question}\n🤖 [{data['agent']}] {data['answer']}")
-
-# 6. Clean up the uploaded copy
-httpx.delete(f"{API}/documents/{new_id}", headers=headers)
-print(f"\n6. Deleted document {new_id}")
+    # 5. Chat — the same thread_id keeps the conversation going (memory)
+    thread = None
+    for question in ["How many sick leave days do employees get?", "And how many annual leave days?"]:
+        r = httpx.post(f"{API}/chat", headers=headers, json={"message": question, "thread_id": thread}, timeout=180)
+        if r.status_code != 200:  # e.g. 503 = every free model is busy right now
+            print(f"\n🙋 {question}\n⚠️  {r.status_code}: {r.json().get('detail')}")
+            continue
+        data = r.json()
+        thread = data["thread_id"]
+        print(f"\n🙋 {question}\n🤖 [{data['agent']}] {data['answer']}")
+finally:
+    # 6. Clean up the uploaded copy (always, even if something above failed)
+    httpx.delete(f"{API}/documents/{new_id}", headers=headers)
+    print(f"\n6. Deleted document {new_id}")

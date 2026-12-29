@@ -284,7 +284,7 @@ so I could tell whether a bad answer came from a wrong route or a weak agent."
 **Layer A — regex rules** (`INJECTION_PATTERNS`): free, instant, catch obvious tricks:
 "ignore previous instructions", "disregard your rules", "you are now...", "reveal your system prompt", "drop table", "act as jailbroken".
 
-**Layer B — Llama Prompt Guard 2 (86M)** (`meta-llama/llama-prompt-guard-2-86m`, free on Groq):
+**Layer B — Llama Prompt Guard 2 (86M)** (`meta-llama/llama-prompt-guard-2-86m`, free on Groq; name set by `PROMPT_GUARD_MODEL` in `.env`):
 - A **small model trained only to spot attacks**. It returns a score from **0.0 (safe)** to **1.0 (attack)**.
 - `detect_prompt_injection()` blocks if a rule matches **or** the score is **above 0.8**.
 - Text is cut to 2,000 characters before checking. Timeout is 10 seconds.
@@ -308,7 +308,9 @@ so I could tell whether a bad answer came from a wrong route or a weak agent."
 
 - SQL errors come back as a short message ("SQL error: ... Check the schema and try again."), so the agent can fix its query instead of crashing.
 - Also: `search_documents` wraps passages in `<passages>` tags and `get_document_text` in `<document>` tags, marking them as **data**.
-- 💡 In a real company you'd **also** connect with a **read-only database user**. Code rules + database permissions = two locks on one door.
+- **Second lock:** the database itself is put in read-only mode for the query (`PRAGMA query_only` on SQLite,
+  `READ ONLY` transaction on PostgreSQL) and everything is rolled back. Code rules + database rules = two locks on one door.
+- 💡 In a real company you'd **also** connect with a **read-only database user** (a third lock).
 
 ### 3. `app/extraction.py` — "document text is DATA"
 The system prompt's last rule:

@@ -23,9 +23,10 @@ app/                                    → the REAL product, built from those i
 
 ## ⚙️ Day 0 — Set up (30–60 min)
 
-1. Follow the main **README → "Quick start" → Option B** (clone, venv, install, `.env`).
-2. Install the extra lesson packages: `pip install -r learning/requirements.txt`
-3. `python -m scripts.check_setup` → wait for 🎉.
+1. Follow **`learning/docs/01_setup.md` → section 3** (Mac: install tools, clone, venv,
+   `pip install -r learning/requirements.txt`, and the click-by-click steps for every free API key).
+2. `python -m scripts.check_setup` → wait for 🎉.
+3. Read **`learning/HOW_IT_WORKS.md`**: the whole project end to end in simple words (30 min).
 4. Load the demo documents: `python -m scripts.load_samples` and then `python -m scripts.load_samples --approve`.
 5. **See the finished product first** (so you know where you're going): follow
    `learning/docs/10_backend.md` → "Run the full app" (two terminals: API + UI), or `docker compose up --build`.
@@ -38,6 +39,7 @@ app/                                    → the REAL product, built from those i
 | # | Read | Run | Time | You'll understand |
 |---|---|---|---|---|
 | 0 | `00_read_first.md` | — | 45 min | The big picture + every concept in plain words |
+| 0+ | `../HOW_IT_WORKS.md` | — | 30 min | The BUILT project end to end: one upload + one question, file by file |
 | 1 | `01_setup.md` | `scripts/check_setup.py` | 20 min | venv, `.env`, config, Git |
 | 2 | `02_llm_basics.md` | `learning/lessons/phase1_llm_basics/` (6) | 2 h | Tokens, messages, temperature, streaming, prompting, a chatbot |
 | 3 | `03_langchain_core.md` | `learning/lessons/phase2_langchain_core/` (5) | 2 h | Prompt templates, LCEL chains, structured output, tools, agents |
@@ -82,9 +84,10 @@ python -m learning.lessons.phase4_rag.step2_chunking
 
 ## 🤖 Studying with Claude
 
-Give a Claude session this repo. It reads `CLAUDE.md` and teaches in the same simple style.
+Give a Claude session this repo (the GitHub link is enough). It reads `CLAUDE.md` + `learning/TUTOR.md`, sets up
+your device step by step (including every API key) and teaches in the same simple style.
 Good things to ask:
 - *"Explain `app/agents/chat_graph.py` line by line, simply."*
-- *"Quiz me on Phase 5 with 5 interview questions."*
+- *"Quiz me on `06_advanced_rag.md` with 5 interview questions."*
 - *"I ran step3_reranking and got this output: … what does it mean?"*
 - *"Give me a small exercise to change the supervisor so it can route to a new agent."*

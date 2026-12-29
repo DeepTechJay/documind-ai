@@ -17,9 +17,8 @@ Simple idea:
 from langchain_chroma import Chroma
 from langchain_community.vectorstores import FAISS
 
-from app.config import ROOT_DIR
 from app.vectorstore import get_embeddings
-from learning.lessons.common import sample_chunks
+from learning.lessons.common import OUTPUT_DIR, sample_chunks
 
 chunks = sample_chunks()
 embeddings = get_embeddings()
@@ -41,7 +40,7 @@ for doc, distance in faiss.similarity_search_with_score(question, k=3):
     print(f"  distance {distance:.2f} | {doc.metadata['source']:28} | {doc.page_content[:60]!r}")
 
 # FAISS: save to disk and load back
-path = ROOT_DIR / "outputs" / "faiss_index"
+path = OUTPUT_DIR / "faiss_index"
 faiss.save_local(str(path))
 loaded = FAISS.load_local(str(path), embeddings, allow_dangerous_deserialization=True)
 print(f"\nFAISS saved to {path.name}/ and loaded back: {loaded.index.ntotal} vectors")
