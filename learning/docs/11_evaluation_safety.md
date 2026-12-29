@@ -21,17 +21,17 @@ tests/                          → pytest tests (normal ones + LLM-quality ones
 ```
 
 Before you start (venv on, from the project folder):
-```powershell
+```bash
 pip install -r learning/requirements.txt   # adds pytest, Ragas (lesson extras)
 python -m scripts.load_samples          # steps 1-4 need the sample documents loaded
 ```
 
 Run any step:
-```powershell
+```bash
 python -m learning.lessons.phase10_evaluation.step1_tracing
 ```
 
-⚠️ Steps 2–5 make many LLM calls. On the free Groq tier you may hit the daily or per-minute limit. If that happens, wait, or switch provider for one run: `$env:LLM_PROVIDER="gemini"; python -m learning.lessons.phase10_evaluation.step2_llm_as_judge`.
+⚠️ Steps 2–5 make many LLM calls. On the free Groq tier you may hit the daily or per-minute limit. If that happens, wait, or switch provider for one run: `LLM_PROVIDER=gemini python -m learning.lessons.phase10_evaluation.step2_llm_as_judge` (Windows: `$env:LLM_PROVIDER="gemini"; python -m ...`).
 
 ---
 
@@ -244,7 +244,7 @@ masked  : Send Priya's offer to [EMAIL], phone [PHONE], PAN [PAN]
 
 ## Step 6 — Routing accuracy: does the supervisor pick the right agent? 🎯
 
-```powershell
+```bash
 python -m scripts.eval_routing
 ```
 - **What it is:** a test of the supervisor ("receptionist") **on its own**.
@@ -353,7 +353,7 @@ No single filter can stop all prompt injection. Layers make attacks **hard** and
 - `tests/conftest.py` runs first: it points the app at a **temporary empty SQLite database** and switches off LangSmith tracing. Tests never touch your real data.
 - `test_llm_quality.py` is marked `llm` (`pytestmark = pytest.mark.llm`). `pyproject.toml` has `addopts = "-m 'not llm'"`, so it's **skipped by default** (and in CI, see `13_deployment`). LLM tests are slow, cost quota, and can be flaky.
 
-```powershell
+```bash
 pytest              # fast tests only (no AI calls)
 pytest -m llm -v    # only the LLM-quality tests (needs keys + python -m scripts.load_samples)
 ```
@@ -426,7 +426,7 @@ assert s.score >= 0.7, s.reason
 
 ✅ **Recap:** you can now **trace** every step, **measure** answers (judge, Ragas, LangSmith experiments), **test** with pytest, and **defend** DocuMind with layered guardrails. Next: `12_extras.md` (MCP, CrewAI, Ollama, fine-tuning theory).
 
-```powershell
+```bash
 git add .
 git commit -m "Phase 10: evaluation (LangSmith, LLM judge, Ragas) and safety guardrails"
 ```

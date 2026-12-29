@@ -14,13 +14,13 @@ app/mcp_server.py               → DocuMind's MCP server (FastMCP)
 ```
 
 Before you start (venv on, from the project folder):
-```powershell
+```bash
 pip install -r learning/requirements.txt   # adds CrewAI + MCP adapters (lesson extras)
 python -m scripts.load_samples          # step 1 needs the sample documents loaded
 ```
 
 Run any step:
-```powershell
+```bash
 python -m learning.lessons.phase11_extras.step1_mcp_client
 ```
 
@@ -105,27 +105,28 @@ result = await agent.ainvoke({"messages": [("user", question)]})
 This shows the real power of MCP: a different AI app, **zero new code**. It's optional. Skip it if you don't use Claude Desktop (the free plan is enough to try it).
 
 1. Install **Claude Desktop** from `claude.ai/download` and sign in.
-2. Find your repo's Python path. In PowerShell, inside the project folder, run:
-   ```powershell
-   (Resolve-Path .\.venv\Scripts\python.exe).Path
-   (Get-Location).Path
+2. Find your repo's Python path. In Terminal, inside the project folder, run:
+   ```bash
+   echo "$(pwd)/.venv/bin/python"
+   pwd
    ```
-   Copy both lines. Example: `C:\Users\you\Lchain&Lgraph\.venv\Scripts\python.exe` and `C:\Users\you\Lchain&Lgraph`.
-3. In Claude Desktop: click your **name / menu** → **Settings** → **Developer** → **Edit Config**.
-   This opens the folder with `claude_desktop_config.json` (it lives in `%APPDATA%\Claude\`). Open that file in VS Code.
-4. Paste this (use **your** paths; in JSON every `\` must be written as `\\`):
+   Copy both lines. Example: `/Users/you/documind-ai/.venv/bin/python` and `/Users/you/documind-ai`.
+3. In Claude Desktop: click **Claude** (top menu bar) → **Settings** → **Developer** → **Edit Config**.
+   This opens the folder with `claude_desktop_config.json` (it lives in `~/Library/Application Support/Claude/`). Open that file in VS Code.
+4. Paste this (use **your** paths):
    ```json
    {
      "mcpServers": {
        "documind": {
-         "command": "C:\\Users\\you\\Lchain&Lgraph\\.venv\\Scripts\\python.exe",
+         "command": "/Users/you/documind-ai/.venv/bin/python",
          "args": ["-m", "app.mcp_server"],
-         "cwd": "C:\\Users\\you\\Lchain&Lgraph",
-         "env": { "PYTHONPATH": "C:\\Users\\you\\Lchain&Lgraph" }
+         "cwd": "/Users/you/documind-ai",
+         "env": { "PYTHONPATH": "/Users/you/documind-ai" }
        }
      }
    }
    ```
+   *(Windows: the path is `...\.venv\Scripts\python.exe`, the file lives in `%APPDATA%\Claude\`, and in JSON every `\` is written `\\`.)*
    - `command` = the **venv's** Python (so all our packages are found).
    - `args` = run our server as a module.
    - `cwd` = start inside the repo. `PYTHONPATH` is a backup that makes `app` findable even if `cwd` is ignored.
@@ -170,7 +171,7 @@ result = crew.kickoff()          # runs the tasks in order; the writer receives 
 - Groq's API speaks the **same "language" as OpenAI's API** (it's "OpenAI-compatible").
 - So the script uses CrewAI's **OpenAI connector** and just points it at Groq's address: `base_url="https://api.groq.com/openai/v1"` with your Groq key. No OpenAI account, no money.
 - If `.env` (or the terminal) has `LLM_PROVIDER=gemini`, it uses Gemini instead: `LLM(model="gemini/<GEMINI_MODEL>")`.
-- If Groq says "rate limit": `$env:LLM_PROVIDER="gemini"; python -m learning.lessons.phase11_extras.step2_crewai_comparison`
+- If Groq says "rate limit": `LLM_PROVIDER=gemini python -m learning.lessons.phase11_extras.step2_crewai_comparison` (Windows: `$env:LLM_PROVIDER="gemini"; python -m ...`)
 - The script also turns **telemetry off** (`CREWAI_TELEMETRY_OPT_OUT`), so CrewAI doesn't send usage data.
 
 ### What you'll see
@@ -195,16 +196,16 @@ LangGraph = **exact control**: our own state, conditional routing, **checkpointe
 - **Where it's used:** companies with **secret documents** that must never leave the building (banks, hospitals, law firms).
 
 ### Install it (free, ~2 GB download)
-1. Go to **ollama.com/download** → click **Download for Windows** → run the installer → **Install**.
-2. Ollama starts in the background (a small llama icon appears in the taskbar tray).
-3. Open a **new** PowerShell window and download a small model:
-   ```powershell
+1. Go to **ollama.com/download** → click **Download for macOS** → open the downloaded file → drag **Ollama** into **Applications** → open it.
+2. Ollama starts in the background (a small llama icon appears in the menu bar at the top of the screen).
+3. Open a **new** Terminal window and download a small model:
+   ```bash
    ollama pull qwen2.5:3b
    ollama list                 # you should see qwen2.5:3b
    ollama run qwen2.5:3b       # optional: chat with it in the terminal (type /bye to exit)
    ```
 4. Back in VS Code's terminal (venv on), run:
-   ```powershell
+   ```bash
    python -m learning.lessons.phase11_extras.step3_ollama_local
    ```
 
@@ -351,7 +352,7 @@ Note: Microsoft now steers new projects to its **Microsoft Agent Framework**, Au
 
 ✅ **Recap:** DocuMind's tools now work in **any MCP client**, you've seen how **CrewAI** compares to LangGraph, you can run the app **fully local** with Ollama, and you can explain **prompting vs RAG vs fine-tuning, LoRA/QLoRA, quantization and cloud platforms**. Next: `13_deployment.md` (Docker, CI, Hugging Face Spaces), then `14_interview_prep.md`.
 
-```powershell
+```bash
 git add .
 git commit -m "Phase 11: MCP server + client, CrewAI comparison, Ollama, fine-tuning theory"
 ```

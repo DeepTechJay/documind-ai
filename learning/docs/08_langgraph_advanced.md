@@ -19,7 +19,7 @@ app/agents/chat_graph.py         → chat with memory per thread
 ```
 
 Run any step from the project folder (venv on):
-```powershell
+```bash
 python -m learning.lessons.phase7_langgraph_advanced.step1_memory
 ```
 Steps 2 and 6 need **no API key**. Steps 1, 3, 4, 5 call Groq.

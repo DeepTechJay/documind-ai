@@ -36,7 +36,7 @@ To **flush learning mode** when the owner asks: delete the `learning/` folder, d
 - Use LangChain v1 / LangGraph v1 APIs (`create_agent`, `init_chat_model`, `StateGraph`, `interrupt`, `Command`);
   no legacy chains. Pinned: langchain 1.7.1, langgraph 1.3.6, langchain-core 1.9.7.
 - Dependencies pinned with `==`: runtime in `requirements.txt`, dev tools in `requirements-dev.txt`.
-- Zero cost: only free tiers, nothing that needs a credit card. Windows + PowerShell is the owner's environment.
+- Zero cost: only free tiers, nothing that needs a credit card. The owner now works on **macOS (Apple Silicon, zsh)**; keep code and docs cross-platform (CI runs on Linux).
 - Generated data (`storage/`) is gitignored; the app must work on a fresh clone.
 
 ## Commands

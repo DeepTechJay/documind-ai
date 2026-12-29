@@ -18,7 +18,7 @@ app/extraction.py  → extract_data(): document text → clean data for the data
 ```
 
 Run any step from the project folder (venv on):
-```powershell
+```bash
 python -m learning.lessons.phase2_langchain_core.step1_prompt_templates
 ```
 

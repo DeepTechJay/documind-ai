@@ -21,7 +21,8 @@ When the learner says they are done and asks to **flush** learning mode, follow 
 7. **After each phase:** a short recap, 5 interview-style questions (with simple answers), and a quick quiz.
 8. Link every lesson to the interview: "An interviewer may ask..."
 9. Use the lesson for the phase (`learning/docs/NN_*.md`) as the base. If something there is wrong, fix the doc.
-10. Windows + PowerShell + VS Code: give PowerShell commands.
+10. macOS (Apple Silicon) + zsh Terminal + VS Code: give Mac terminal commands (`source .venv/bin/activate`, `cp`, `python`).
+    If the learner says they're on Windows, give the PowerShell version instead.
 
 ## 2. Where things are
 

@@ -56,7 +56,7 @@ app/                                    → the REAL product, built from those i
 **Total: about 30–35 hours.** A good pace: 2 lessons per day → done in about a week.
 
 Run any script from the project folder with the venv on, e.g.:
-```powershell
+```bash
 python -m learning.lessons.phase4_rag.step2_chunking
 ```
 

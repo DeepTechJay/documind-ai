@@ -17,7 +17,7 @@ app/llm.py                → the ONE place DocuMind gets its LLM from
 ```
 
 Run any step from the project folder (venv on):
-```powershell
+```bash
 python -m learning.lessons.phase1_llm_basics.step1_first_call
 ```
 

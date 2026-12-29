@@ -22,7 +22,7 @@ app/services.py       → the app's main actions (upload, review, delete), writt
 ```
 
 Run from the project folder (venv on). Steps 2 and 3 need documents, so load the samples first:
-```powershell
+```bash
 python -m scripts.load_samples
 python -m scripts.load_samples --approve      # approve the big XYZ invoice (explained below)
 python -m learning.lessons.phase8_multi_agent.step1_ingest_workflow

@@ -6,7 +6,7 @@
 #   pip install -r requirements-dev.txt    -> + tests and dev tools
 #
 # Python 3.12. On Linux (Docker / GitHub Actions) we first install the small CPU-only
-# torch (see Dockerfile). On Windows, pip installs the CPU version by default.
+# torch (see Dockerfile). On Windows and Mac, pip installs a version without NVIDIA GPU code by default.
 # ---------------------------------------------------------------
 
 # --- LLMs & LangChain ---

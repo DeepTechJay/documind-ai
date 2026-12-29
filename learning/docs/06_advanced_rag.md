@@ -15,7 +15,7 @@ app/retrieval.py                 → DocuMind's real search: filter + hybrid + r
 ```
 
 Run any step from the project folder (venv on):
-```powershell
+```bash
 python -m learning.lessons.phase5_advanced_rag.step1_metadata_filtering
 ```
 💡 Steps 1–3 run **offline** (local models). Step 3 downloads a free ~90 MB reranker model on its first run.

@@ -98,14 +98,14 @@ services:
   app:     build: .   env_file: .env   DATABASE_URL=...@db:5432/documind   LOAD_SAMPLES=true
            ports 7860 (UI) + 8000 (API)   volume storage   depends_on db (healthy)
 ```
-- **`db`** = a real **PostgreSQL** server from the official image. No install on Windows needed.
+- **`db`** = a real **PostgreSQL** server from the official image. Nothing to install on your computer except Docker Desktop.
 - Inside compose, containers find each other **by service name**: the app connects to host **`db`**.
 - **healthcheck + `depends_on: condition: service_healthy`** = the app waits until Postgres is ready.
 - **Volumes** `pgdata` and `storage` keep your data when you stop the containers.
 - `env_file: .env` passes your API keys to the app at run time.
 
 ### ▶️ Run it
-```powershell
+```bash
 docker compose up --build        # first time: builds the image (~5-10 min), then starts everything
 ```
 Wait for `You can now view your Streamlit app`, then open:
@@ -114,7 +114,7 @@ Wait for `You can now view your Streamlit app`, then open:
 
 The 9 sample documents load by themselves in the background (≈1 minute, uses your free LLM quota).
 
-```powershell
+```bash
 docker compose down              # stop (data is kept in volumes)
 docker compose down -v           # stop AND delete the data (fresh start)
 docker compose up -d db          # start ONLY PostgreSQL (to use it from your local Python)

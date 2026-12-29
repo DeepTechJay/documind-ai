@@ -53,32 +53,35 @@ ChromaDB · scikit-learn · FastAPI · SQLAlchemy · PostgreSQL · Streamlit · 
 ## 🚀 Quick start
 
 **Requirements:** Python 3.12 and Git. Optional: Docker Desktop.
+Works on macOS, Windows and Linux. **Mac:** Apple Silicon (M1 or newer) with macOS 14+ for Option B; Intel Macs can't install PyTorch 2.16, so use Option A (Docker).
 **Free API keys:** [Groq](https://console.groq.com/keys) · [Google AI Studio](https://aistudio.google.com/apikey) ·
 [LangSmith](https://smith.langchain.com) (optional) · [Hugging Face](https://huggingface.co/settings/tokens) (optional).
 
+Commands below are for macOS/Linux; the Windows (PowerShell) version is in the comment.
+
 ### Option A: Docker (one command, includes PostgreSQL)
-```powershell
+```bash
 git clone https://github.com/DeepTechJay/documind-ai.git
 cd documind-ai
-copy .env.example .env          # then paste your API keys into .env
+cp .env.example .env            # Windows: copy .env.example .env   → then paste your API keys into .env
 docker compose up --build       # first build takes ~10 minutes
 ```
 Open **http://localhost:7860** (UI) and **http://localhost:8000/docs** (API). The sample documents load automatically.
 
 ### Option B: Local Python
-```powershell
+```bash
 git clone https://github.com/DeepTechJay/documind-ai.git
 cd documind-ai
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1              # Mac/Linux: source .venv/bin/activate
+python3.12 -m venv .venv                  # Windows: python -m venv .venv
+source .venv/bin/activate                 # Windows: .\.venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
-copy .env.example .env                    # then paste your API keys into .env
+cp .env.example .env                      # Windows: copy .env.example .env   → then paste your API keys
 python -m scripts.check_setup             # verifies keys, models, database
 python -m scripts.load_samples            # loads the 9 sample documents
 python -m scripts.load_samples --approve  # approves the high-value invoice waiting for review
 ```
 Then, in two terminals (venv active):
-```powershell
+```bash
 uvicorn app.api.main:app --reload         # API  → http://localhost:8000/docs
 streamlit run ui/app.py                   # UI   → http://localhost:8501
 ```
@@ -98,7 +101,7 @@ The **🎯 Agent Lab** tab runs the 24-message routing test (`data/eval/routing_
 ---
 
 ## 🧪 Quality checks
-```powershell
+```bash
 pytest                          # fast tests, no API keys needed (run in CI)
 pytest -m llm                   # LLM-judged quality tests (need API keys + loaded documents)
 python -m scripts.eval_routing  # supervisor routing accuracy on the labelled test set

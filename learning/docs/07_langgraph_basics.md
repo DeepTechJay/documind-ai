@@ -15,7 +15,7 @@ app/agents/ingest_graph.py            → DocuMind's real upload workflow (uses 
 ```
 
 Run any step from the project folder (venv on):
-```powershell
+```bash
 python -m learning.lessons.phase6_langgraph_basics.step1_first_graph
 ```
 Steps 1 and 2 need **no API key** (no LLM). Steps 3 and 4 call Groq.

@@ -18,7 +18,7 @@ app/vectorstore.py           → the real "text → chunks → numbers → Chrom
 ```
 
 Run any step from the project folder (venv on):
-```powershell
+```bash
 python -m learning.lessons.phase4_rag.step1_load_documents
 ```
 💡 The first run downloads a free embedding model (~90 MB) once. After that, everything in steps 1–4 runs **offline**.

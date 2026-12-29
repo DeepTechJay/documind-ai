@@ -30,7 +30,8 @@ documind-ai/
 ### 🏠 Virtual environment (`.venv`)
 - **What:** A private box of Python packages, just for this project.
 - **Analogy:** Each project gets its own **toolbox**. Project A needs a hammer v1, project B needs hammer v2. Separate boxes = no fights.
-- **Command:** `python -m venv .venv` creates it. `.\.venv\Scripts\Activate.ps1` switches it on.
+- **Command:** `python3.12 -m venv .venv` creates it. `source .venv/bin/activate` switches it on
+  (Windows: `.\.venv\Scripts\Activate.ps1`). Once it's on, plain `python` means the venv's Python.
 - **How you know it's on:** your terminal line starts with `(.venv)`.
 - **Not uploaded to GitHub** — it's big, and it can be rebuilt anytime from `requirements.txt`.
 
@@ -67,7 +68,7 @@ documind-ai/
 - **Git:** saves snapshots ("commits") of your code on your computer. Like **save points** in a game.
 - **GitHub:** a website that stores those snapshots online. Your backup + portfolio.
 - **The 3 commands you'll use most:**
-  ```powershell
+  ```bash
   git add .                     # pick ALL changed files for the next snapshot
   git commit -m "message"       # take the snapshot, with a note
   git push                      # upload snapshots to GitHub
@@ -85,15 +86,22 @@ documind-ai/
 
 ## 3. Moving to a new computer (the full recipe)
 
-```powershell
+**On a Mac** (Apple Silicon M1 or newer, macOS 14+):
+1. Install Python 3.12: go to **python.org/downloads/macos** → download the latest **Python 3.12.x macOS installer** → open it → **Continue** → **Install**.
+   (Or, if you use Homebrew: `brew install python@3.12`.) Git: run `git --version` in Terminal; if it's missing, macOS offers to install it → click **Install**.
+2. In Terminal (or VS Code → Terminal → New Terminal):
+```bash
 git clone https://github.com/DeepTechJay/documind-ai.git
 cd documind-ai
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+python3.12 -m venv .venv
+source .venv/bin/activate
 pip install -r learning/requirements.txt   # everything (app + tests + lesson extras), 5-15 min
-copy .env.example .env        # then open .env and paste your keys
+cp .env.example .env          # then open .env and paste your keys
 python -m scripts.check_setup
 ```
+**On Windows (PowerShell):** same steps, but `python -m venv .venv`, `.\.venv\Scripts\Activate.ps1` and `copy .env.example .env`.
+
+> An **Intel** Mac can't install PyTorch 2.16 (no Intel Mac build). Use Docker there: README → Option A.
 Your keys are **not** on GitHub (that's the point), so keep them somewhere safe, like a password manager.
 You can also just create new free keys on the new device.
 

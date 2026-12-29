@@ -21,7 +21,7 @@ ui/style.css       → the look: dark theme, glass cards, 3D cube, neon glow (CS
 ```
 
 Run the practice steps from the project folder (venv on):
-```powershell
+```bash
 python -m learning.lessons.phase9_backend.step1_fastapi_basics      # then open http://localhost:8001/docs  (Ctrl+C to stop)
 python -m learning.lessons.phase9_backend.step2_sqlalchemy_basics
 python -m learning.lessons.phase9_backend.step3_api_client          # needs the real API running (see "Run the full app")
@@ -155,7 +155,7 @@ class Contract(Base):   __tablename__ = "contracts"   # clean contract columns
 | Good for | learning, tests, demos | many users, production |
 
 To switch to PostgreSQL (needs Docker Desktop running):
-1. In PowerShell: `docker compose up -d db` (starts only the database container).
+1. In the terminal: `docker compose up -d db` (starts only the database container).
 2. Open `.env`, find the line `# DATABASE_URL=postgresql+psycopg://...` and **remove the `#`**. Save.
 3. Restart the API. The tables are created automatically. Run `python -m scripts.load_samples` again (it's a new, empty database).
 
@@ -300,7 +300,7 @@ def list_documents(user: str = Depends(get_current_user)): ...
 ## 🚀 Run the full app locally
 
 **One-time:** load the 9 sample documents (uses the LLM for extraction):
-```powershell
+```bash
 python -m scripts.load_samples
 ```
 What you'll see (sketched):
@@ -316,11 +316,11 @@ What you'll see (sketched):
 ✅ scanned_invoice_greenleaf.png    -> ready
 ```
 The XYZ invoice (INR 1,85,000) is above the threshold, so Workflow 1 **paused**. Approve it later in the UI, or now with:
-```powershell
+```bash
 python -m scripts.load_samples --approve
 ```
 
-**Start the app in TWO PowerShell terminals** (in VS Code: Terminal → New Terminal, twice). In **each** one, first go to the project folder and activate the venv: `.\.venv\Scripts\Activate.ps1`
+**Start the app in TWO terminals** (in VS Code: Terminal → New Terminal, twice). In **each** one, first go to the project folder and activate the venv: `source .venv/bin/activate` (Windows: `.\.venv\Scripts\Activate.ps1`)
 
 | Terminal 1: the backend (API) | Terminal 2: the frontend (UI) |
 |---|---|
@@ -344,7 +344,7 @@ In Terminal 1 you'll see the logging middleware working:
 ```
 
 Now, in a **third** terminal, run step 3 (the API must be running):
-```powershell
+```bash
 python -m learning.lessons.phase9_backend.step3_api_client
 ```
 It logs in, shows that a request **without** the token gets `401`, uploads `policy_leave.pdf`, lists documents, asks two leave questions with the **same `thread_id`** (memory), then deletes its uploaded copy.

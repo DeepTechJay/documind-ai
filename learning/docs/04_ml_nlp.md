@@ -19,7 +19,7 @@ outputs/                          → charts are saved here (gitignored)
 ```
 
 Run any step from the project folder (venv on):
-```powershell
+```bash
 python -m learning.lessons.phase3_ml_nlp.step1_eda
 ```
 > 💡 Run **step 1 first**: it creates the `outputs/` folder that steps 3 and 6 save charts into.
